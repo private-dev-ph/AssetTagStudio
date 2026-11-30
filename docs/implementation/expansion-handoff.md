@@ -2,7 +2,11 @@
 
 ## Collapsible mobile dock
 
-Starting expansion commit `d9008a2`. The dock and elastic indicator landed at `32f8f42` on `collapsible-tool-dock`. Scoped Favorites routes landed at `fc28c4c` on `favorite-workspace`. The current local branch, `center-mobile-navigation`, builds on both. Its fixed icon and group tray occupy the same bottom-center position in different states. The footer reserves one button-height plus spacing. The next checkpoint is final local Edge verification and merging the three branches into `feature-expansion`.
+Starting expansion commit `d9008a2`. On local `feature-expansion`, the dock branch merged at `f1b4445`, the Favorites workspace at `df57876` and the centered navigation refinement at `b8bc382`. All merged cleanly. The integration tree matches tested feature tip `953f847`. The local development app runs at http://127.0.0.1:5175/ and production preview at http://127.0.0.1:4173/. Main is still `3450713`. The integrated source is verified. The current local branch tip includes the verification record and can be read with git rev-parse feature-expansion.
+
+Saved tools use local `#/favorites/<tool>` links. Canonical routes, the shared dataset and the existing star flags remain compatible. The two mobile dock states share one fixed center point. The footer reserves 64px before the device safe area. Actual hit tests found the three links accessible at widths of 320, 390, 844 and 1024px with sample data loaded. The 320px editor now fits the document viewport. Dock and footer regression fixtures wait for the label preview and completed entry motion before measuring. The license test follows the local HTTP response to accommodate browser download handling. Current dependency findings are recorded in expansion-security-review.md.
+
+Type checking, lint, the production build and all 182 unit tests passed. The integrated two-worker browser run completed 66 tests and Edge closed during `browser.newContext` before the 20,000-row serial test started. All dock, footer and Favorites tests passed in that run. The complete one-worker rerun on the same build passed all 67 tests, including the 20,000-row test, in 3.3 minutes. The production touch walkthrough also passed at all four widths without page errors. The existing Vite bundle-size advisory remains. All three feature tips are ancestors of feature-expansion. The next optional check is a physical iOS or Android walkthrough. The local preview is ready for review.
 
 ## Favorites and workspace interactions
 

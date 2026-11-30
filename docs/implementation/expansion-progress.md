@@ -4,9 +4,9 @@
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |
 |---|---|---|---|---|---|
-| Scroll reveal, dismissal and elastic dock indicator | collapsible-tool-dock | Ready to merge | FloatingToolDock, ToolNavigation, navigation.css and browser tests | 32f8f42 | Actual browser animation sampled during a long jump. Circle and icon settled within 1px at 320, 390, 844 and 1024px. |
-| Scoped routes and saved-tool navigation | favorite-workspace | Ready to merge | App, workspace routing, FavoritesPage and adjacent tests | fc28c4c | 182 unit tests and five focused Favorites browser cases passed. Depends on the dock branch. |
-| Centered icon, exclusive open tray and compact footer | center-mobile-navigation | Testing | FloatingToolDock, navigation.css, workspace-shell.css and browser tests | Based on fc28c4c | Verifying closed/open keyboard behavior, footer link clearance and production browser suite. |
+| Scroll reveal, dismissal and elastic dock indicator | collapsible-tool-dock | Complete | FloatingToolDock, ToolNavigation, navigation.css and browser tests | 32f8f42 | Actual browser animation sampled during a long jump. Circle and icon settled within 1px at 320, 390, 844 and 1024px. Merged at f1b4445. |
+| Scoped routes and saved-tool navigation | favorite-workspace | Complete | App, workspace routing, FavoritesPage and adjacent tests | fc28c4c | 182 unit tests and five focused Favorites browser cases passed. Merged at df57876 after the dock branch. |
+| Centered icon, exclusive open tray and compact footer | center-mobile-navigation | Complete | FloatingToolDock, navigation.css, workspace-shell.css and browser tests | 953f847 | Merged at b8bc382. Touch walkthrough passed at four sizes. All 67 production Edge tests passed on the integrated tree, including the 20,000-row workflow. Type checking, lint and build passed. Physical mobile devices remain unverified. |
 
 ## Favorites and workspace interactions
 
