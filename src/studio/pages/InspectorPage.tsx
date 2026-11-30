@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StudioPageProps } from '../contracts';
-import { ToolFrame } from '../ui';
+import { HelpDetails, ToolFrame } from '../ui';
 import type { DecodedCode } from '../../features/code-inspector/decode';
 import { decodeImageData, decodeImageFile } from '../../features/code-inspector/client';
 import { analyzeContent } from '../../features/code-inspector/analyze';
@@ -42,7 +42,7 @@ export function InspectorPage(props: StudioPageProps) {
     } catch { if (version === cameraVersion.current) setError('Camera access was denied or no camera is available. Check browser permissions, or upload an image.'); }
     finally { if (version === cameraVersion.current) setRequesting(false); }
   }
-  return <ToolFrame title="Code inspector" description="Decode one upright QR or Code 128 from a PNG/JPEG, the current label, or a camera frame. Images and decoded content stay on this device.">
+  return <ToolFrame title="Code inspector" description="Inspect QR and Code 128 labels from images, camera frames, or pasted content.">
     <div className="tool-grid"><section className="tool-card"><h2>Inspect a code</h2>
       <label className="tool-control">Image (PNG / JPEG, up to 10 MiB and 8 megapixels)<input aria-label="Code image" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" disabled={inspecting} onChange={event => { const file = event.currentTarget.files?.[0]; if (file) void inspect(() => file); event.currentTarget.value = ''; }} /></label>
       <div className="tool-row"><button className="secondary-button" disabled={!props.previewImage || inspecting} onClick={() => void inspect(() => previewBlob(props.previewImage))}>Inspect current label</button>{inspecting && <button className="secondary-button" onClick={() => { decodeController.current?.abort(); setInspecting(false); }}>Cancel inspection</button>}</div>
@@ -53,6 +53,7 @@ export function InspectorPage(props: StudioPageProps) {
       {camera && <video className="inspector-camera" ref={video} autoPlay muted playsInline aria-label="Local camera preview" />}
       {requesting && <p role="status">Waiting for camera permission…</p>}{inspecting && <p role="status">Decoding locally…</p>}
       {error && <p className="alert error-alert" role="alert">{error}</p>}
-    </section><section className="tool-card"><h2>Decoded content</h2>{result && analysis ? <><pre className="tool-preview">{result.text}</pre><dl><dt>Detected symbol</dt><dd>{result.format.replace('_', ' ')}</dd><dt>Length</dt><dd>{analysis.length} characters</dd><dt>Content type</dt><dd>{analysis.scheme}</dd><dt>Matching rows</dt><dd>{analysis.matches}</dd></dl>{analysis.issues.map((issue, index) => <p className="alert warning-alert" key={index}>{issue}</p>)}</> : <p>Choose an image or paste content to begin. Crop images around one complete code for best results.</p>}</section></div>
+    </section><section className="tool-card"><h2>Decoded content</h2>{result && analysis ? <><pre className="tool-preview">{result.text}</pre><dl><dt>Detected symbol</dt><dd>{result.format.replace('_', ' ')}</dd><dt>Length</dt><dd>{analysis.length} characters</dd><dt>Content type</dt><dd>{analysis.scheme}</dd><dt>Matching rows</dt><dd>{analysis.matches}</dd></dl>{analysis.issues.map((issue, index) => <p className="alert warning-alert" key={index}>{issue}</p>)}</> : <p>Choose an image or paste content to begin.</p>}</section></div>
+    <HelpDetails label="Image and camera notes">Crop around one complete, upright code. Camera access requires HTTPS or localhost and browser permission. Images and decoded content stay on this device.</HelpDetails>
   </ToolFrame>;
 }

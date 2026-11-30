@@ -4,7 +4,7 @@ import { DEFAULT_TEMPLATE } from '../../types';
 import { clearEntries, deleteEntry, listEntries, putEntry, type LibraryEntry } from '../../features/storage/library';
 import { mapTemplateFields, parseTemplateDocument, serializeTemplateDocument, type TemplateDocument } from '../../features/templates/documents';
 import type { StudioPageProps } from '../contracts';
-import { ColumnSelect, NoDataset, ToolFrame } from '../ui';
+import { ColumnSelect, HelpDetails, NoDataset, ToolFrame } from '../ui';
 
 type Preset = { name: string; template: LabelTemplate; page?: PageSettings };
 
@@ -178,17 +178,16 @@ export function TemplatesPage({ dataset, template, page, busy, onApplyTemplate, 
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Template could not be deleted.'); }
   }
 
-  if (!dataset) return <ToolFrame title="Templates" description="Save, import, and apply reusable label and page settings.">
+  if (!dataset) return <ToolFrame title="Templates" description="Save, import, and apply reusable label templates.">
     {error && <div className="alert error-alert" role="alert">{error}{loadFailed && <button className="secondary-button" disabled={loading || resetting} onClick={() => void resetTemplateLibrary()}>{resetting ? 'Resetting…' : 'Clear saved templates and retry'}</button>}</div>}
     <NoDataset onImport={() => onNavigate('asset-labels')} />
   </ToolFrame>;
 
-  return <ToolFrame title="Templates" description="Save reusable label and page settings. Map every field to this dataset before applying a template.">
+  return <ToolFrame title="Templates" description="Save, import, and apply reusable label templates.">
     {(error || (notice && !loading && !loadFailed)) && <div className={`alert ${error ? 'error-alert' : 'success-alert'}`} role={error ? 'alert' : 'status'}>{error || notice}{loadFailed && <button className="secondary-button" disabled={disabled || resetting} onClick={() => void resetTemplateLibrary()}>{resetting ? 'Resetting…' : 'Clear saved templates and retry'}</button>}</div>}
     <div className="tool-grid">
       <section className="tool-card">
         <h2>Built-in templates</h2>
-        <p>Choose a starting layout, then map its fields to the columns in your dataset.</p>
         <div className="tool-row">{BUILT_IN_TEMPLATES.map((item) => <button key={item.name} className="secondary-button" disabled={disabled} onClick={() => selectPreset(item)}>{item.name}</button>)}</div>
         <div className="tool-row"><button className="secondary-button" disabled={disabled} onClick={() => input.current?.click()}>Import .assettag.json</button><input ref={input} type="file" accept=".json,.assettag.json,application/json" hidden onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void importFile(file); event.currentTarget.value = ''; }} /></div>
       </section>
@@ -214,5 +213,6 @@ export function TemplatesPage({ dataset, template, page, busy, onApplyTemplate, 
         <div className="tool-row"><button className="primary-button" disabled={disabled} onClick={() => void saveCurrent()}>{selectedId ? 'Replace saved settings with current settings' : 'Save current settings'}</button>{selectedId && <><button className="secondary-button" disabled={disabled} onClick={() => void renameSavedEntry()}>Rename saved template</button><button className="secondary-button" disabled={disabled} onClick={() => { setSelectedId(''); setNewName(`${newName} copy`.slice(0, 100)); }}>Save current settings as a copy</button></>}</div>
       </section>
     </div>
+    <HelpDetails label="Template field mapping">Map each referenced field to a column in the current dataset before applying. Imported field references stay unchanged until you choose a mapping.</HelpDetails>
   </ToolFrame>;
 }
