@@ -2,7 +2,7 @@
 
 ## Mobile dock alignment
 
-The follow-up on `fix-dock-press-state` began at `aa362a5`. Holding down the selected link painted its background over the badge. The active link now keeps its resting geometry and transparent background during a press. Keyboard focus outlines the badge. Mouse, touch and keyboard checks passed. The next verification is the integrated production build.
+The follow-up on `fix-dock-press-state` began at `aa362a5` and merged into local `feature-expansion` at `6b2ca3a` with the same tree as the tested patch `8becdde`. Holding down the selected link painted its background over the badge. The active link now keeps its resting geometry and transparent background during a press. Keyboard focus outlines the badge. The Wi-Fi preview serves the patch on port 5185. Mouse, emulated touch and forced-colors keyboard checks passed. The build, lint and 182 unit tests passed. The full production Edge run passed 74 of 75 tests. One file-picker test timed out during initial page load and passed on its isolated rerun against the same build.
 
 Work started from local `feature-expansion` at `cb2e06c` on `align-mobile-dock`. The upload control landed in `42f6398` and the dock and footer in `8c1ef6c`. The selected icon rises 8 CSS pixels. Its 34px highlight stays centered on the icon. The separate crest meets the tray border inside the rounded corners. Edge measured all five groups at 320, 393 and 844px, including short landscape.
 

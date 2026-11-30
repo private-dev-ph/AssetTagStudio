@@ -4,7 +4,7 @@
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |
 |---|---|---|---|---|---|
-| Preserve the selected dock badge during repeated presses | fix-dock-press-state | Ready to merge | navigation.css, dock-indicator.spec.ts | Started at aa362a5 | Pixel comparison failed on the previous build during mouse-down. All 13 focused navigation tests passed with the patch. Touch checks covered both themes and motion settings. |
+| Preserve the selected dock badge during repeated presses | fix-dock-press-state | Complete | navigation.css, dock-indicator.spec.ts | 8becdde | Merged at 6b2ca3a. Pixel comparison failed on the previous build during mouse-down. All 13 focused navigation tests passed with the patch. Touch checks covered both themes and motion settings. |
 | Fit the crest to the tray, lift the icon and keep the dock above page transitions | align-mobile-dock | Complete | FloatingToolDock, navigation.css, workspace-shell.css, navigation controls and browser tests | 8c1ef6c | Merged at 5e3478f. All five positions checked at 320, 393 and 844px. Open and collapsed controls retained identical icon pixels halfway through a page fade. |
 | Center the upload button and wrap the footer by sentence | align-mobile-dock | Complete | FilePicker.css, App.tsx, styles.css, workspace-shell.css and browser tests | 42f6398, 10dd468 | Merged at 5e3478f. Mobile and desktop picker hit targets passed. The narrow-footer regression caught legacy span padding. Removing it allowed whole sentences to fit at 184px and 200px of content width. |
 
