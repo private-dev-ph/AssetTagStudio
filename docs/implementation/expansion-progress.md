@@ -1,5 +1,11 @@
 # Feature expansion checklist
 
+## Pull request browser regressions
+
+| Feature | Branch | Status | Files | Checkpoint | Tests and integration |
+|---|---|---|---|---|---|
+| Repair the four Chromium failures from PR #1 | repair-browser-regressions | Complete locally | App.tsx, studio UI and CSS, four Playwright specs | 0e59dac, 9631c08, 787cd52, e38e92d | The original CI run passed 74/78. All four reported cases and the added enlarged-hint regression passed together against the rebuilt app. The hosted result is available in the [PR checks](https://github.com/private-dev-ph/AssetTagStudio/pull/1/checks). |
+
 ## Feature showcase recordings
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |
