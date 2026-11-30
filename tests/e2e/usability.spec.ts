@@ -63,29 +63,39 @@ test('text-only cable wrap has visible text in both opposite-facing panels', asy
 
 test('all tool tables keep headers horizontal at desktop and mobile widths', async ({ page }) => {
   await loadCsv(page, 'Asset ID,Name,Serial\nOLD-1,mixed Name,sn: a-1\nOLD-2,mixed Name,sn: a-1\n');
+  const columnsByTool = {
+    'data-health': ['Severity', 'Issue'],
+    'id-generator': ['Row', 'Before', 'Generated', 'Status'],
+    'serial-tools': ['Row', 'Original', 'Result', 'Status'],
+    'templates': ['Name', 'Actions'],
+  };
   for (const width of [1280, 650, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const view of ['data-health', 'id-generator', 'serial-tools', 'templates']) {
+    for (const [view, columns] of Object.entries(columnsByTool)) {
       await openView(page, view);
       if (view === 'id-generator') {
         await page.getByLabel('Allow overwriting existing IDs').check();
         await page.getByRole('button', { name: 'Preview IDs' }).click();
       } else if (view === 'serial-tools') {
         await page.getByRole('button', { name: 'Preview serials' }).click();
-        await expect(page.getByRole('columnheader', { name: 'Original', exact: true })).toBeVisible();
       } else if (view === 'templates') {
         await page.getByLabel('Template name').fill(`Readable table ${width}`);
         await page.getByRole('button', { name: 'Save current settings' }).click();
       }
-      const headers = page.locator('.tool-table th');
-      await expect(headers.first()).toBeVisible();
-      for (const header of await headers.all()) {
-        expect(await header.evaluate(element => getComputedStyle(element).whiteSpace)).toBe('nowrap');
-        expect((await header.boundingBox())!.width).toBeGreaterThan(40);
-      }
-      if (view === 'data-health') {
-        expect((await page.getByRole('columnheader', { name: 'Severity' }).boundingBox())!.width).toBeGreaterThanOrEqual(90);
-      }
+      // Preview tables can be replaced as results arrive. Read all header metrics in one browser task.
+      await expect(async () => {
+        const headers = await page.locator('.tool-table th').evaluateAll(nodes => nodes.map(node => ({
+          name: node.textContent,
+          whiteSpace: getComputedStyle(node).whiteSpace,
+          width: node.getBoundingClientRect().width,
+        })));
+        expect(headers.map(header => header.name)).toEqual(columns);
+        for (const header of headers) {
+          expect(header.whiteSpace).toBe('nowrap');
+          expect(header.width).toBeGreaterThan(40);
+          if (header.name === 'Severity') expect(header.width).toBeGreaterThanOrEqual(90);
+        }
+      }, `${view} header layout at ${width}px`).toPass({ timeout: 12_000 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     }
   }

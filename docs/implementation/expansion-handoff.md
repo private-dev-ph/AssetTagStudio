@@ -1,5 +1,11 @@
 # Expansion handoff
 
+## Pull request browser regressions
+
+PR #1 targets `main` from `feature-expansion`. Its first Ubuntu Chromium run at `d0c0905` failed four of 78 Playwright cases. The table check in `0e59dac` measures the current tool's named headers together. The hint fix in `9631c08` bases side placement on the displayed text size. The footer fix in `787cd52` accommodates wider fonts and preserves enlarged text. The routing fix in `e38e92d` handles stale Favorites hashes on navigation and when another tab removes a favorite.
+
+The production build, lint, type check and 201 unit tests passed locally. All four reported cases plus the new enlarged-hint case passed in one Edge run with a single worker against the production server on port 4173. The local checkout used Edge because the Playwright Chromium download timed out. GitHub Actions runs the complete suite on Ubuntu Chromium for the PR head. Use the [PR checks](https://github.com/private-dev-ph/AssetTagStudio/pull/1/checks) for its current status.
+
 ## Feature showcase recordings
 
 The local `record-feature-showcase` branch started at `feature-expansion` commit `e31524e`. Recordings and capture tooling landed at `df9da90`, followed by the README, portfolio and media tests at `b4b9bd8`. The branch merged into local `feature-expansion` without conflicts at `9339d98`, with the same tree as the tested feature tip. Local `main` is `83baf4d`. Older sections below describe checkpoints from before the local Git history cleanup.

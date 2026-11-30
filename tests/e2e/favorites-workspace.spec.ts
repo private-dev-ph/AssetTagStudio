@@ -81,10 +81,17 @@ test('unstarring an open favorite and cross-tab removal return to the hub, inclu
   await seedFavorites(page);
   await page.goto('/#/favorites/cable-labels');
 
+  await page.evaluate(() => {
+    window.addEventListener('hashchange', event => {
+      if (new URL(event.newURL).hash === '#/favorites') sessionStorage.setItem('test.favorite-hub-redirected', '1');
+    }, { once: true });
+  });
   await page.getByRole('button', { name: 'Favorite Cable labels', exact: true }).click();
+  await page.waitForFunction(() => sessionStorage.getItem('test.favorite-hub-redirected') === '1');
   await expect(page).toHaveURL(/#\/favorites$/);
   await expect(page.getByRole('heading', { name: 'Favorites', exact: true })).toBeVisible();
-
+  // Re-enter the now-stale nested link after the redirect event, while the
+  // animated route may still be committing the hub.
   await page.evaluate(() => { window.location.hash = '/favorites/cable-labels'; });
   await expect(page).toHaveURL(/#\/favorites$/);
   await expect(page.getByRole('heading', { name: 'Favorites', exact: true })).toBeVisible();
@@ -97,6 +104,9 @@ test('unstarring an open favorite and cross-tab removal return to the hub, inclu
   const secondTab = await context.newPage();
   await secondTab.goto('/#/favorites');
   await secondTab.getByRole('button', { name: 'Remove Cable labels from Favorites' }).click();
+  await expect(page).toHaveURL(/#\/favorites$/);
+  await expect(page.getByRole('heading', { name: 'Favorites', exact: true })).toBeVisible();
+  await page.evaluate(() => { window.location.hash = '/favorites/not-a-tool'; });
   await expect(page).toHaveURL(/#\/favorites$/);
   await expect(page.getByRole('heading', { name: 'Favorites', exact: true })).toBeVisible();
   await secondTab.close();

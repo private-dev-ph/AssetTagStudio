@@ -22,15 +22,39 @@ test('footer fits whole sentences before shrinking and allows enlarged text to w
   await page.setViewportSize({ width: 320, height: 800 });
   expect(await measure()).toMatchObject({ fontSize: 12, sameRow: false, wholeSentences: true });
 
-  for (const width of [256, 240]) {
-    await footer.evaluate((element, width) => { element.style.inlineSize = `${width}px`; }, width);
-    const result = await measure();
-    expect(result.fontSize).toBeLessThan(12);
-    expect(result.fontSize).toBeGreaterThan(10);
-    expect(result).toMatchObject({ sameRow: false, wholeSentences: true, overflow: 0 });
+  const assertNarrowWidths = async () => {
+    for (const width of [256, 240]) {
+      await footer.evaluate((element, width) => { element.style.inlineSize = `${width}px`; }, width);
+      const result = await measure();
+      expect(result.fontSize).toBeLessThan(12);
+      expect(result.fontSize).toBeGreaterThan(10);
+      expect(result).toMatchObject({ sameRow: false, wholeSentences: true, overflow: 0 });
+    }
+    await footer.evaluate(element => { element.style.removeProperty('inline-size'); });
+  };
+
+  await assertNarrowWidths();
+
+  for (const fontFamily of ['Arial, sans-serif', 'DejaVu Sans, sans-serif', 'system-ui, sans-serif']) {
+    await privacy.evaluate((element, value) => { element.style.fontFamily = value; }, fontFamily);
+    await page.setViewportSize({ width: 320, height: 800 });
+    expect(await measure()).toMatchObject({ fontSize: 12, sameRow: false, wholeSentences: true, overflow: 0 });
+    await assertNarrowWidths();
   }
 
-  await footer.evaluate(element => { element.style.removeProperty('inline-size'); });
+  await privacy.evaluate(element => { element.style.removeProperty('font-family'); });
   await privacy.evaluate(element => { element.style.fontSize = '200%'; });
   expect(await measure()).toMatchObject({ sameRow: false, wholeSentences: false, overflow: 0 });
+
+  await privacy.evaluate(element => { element.style.removeProperty('font-size'); });
+  for (const [rootFontSize, minimum] of [['125%', 12.5], ['200%', 20]] as const) {
+    await page.evaluate(size => { document.documentElement.style.fontSize = size; }, rootFontSize);
+    await footer.evaluate(element => { element.style.inlineSize = '240px'; });
+    const result = await measure();
+    expect(result.fontSize).toBeGreaterThanOrEqual(minimum);
+    expect(result.wholeSentences).toBe(false);
+    expect(result.overflow).toBe(0);
+    await footer.evaluate(element => { element.style.removeProperty('inline-size'); });
+  }
+  await page.evaluate(() => { document.documentElement.style.removeProperty('font-size'); });
 });
