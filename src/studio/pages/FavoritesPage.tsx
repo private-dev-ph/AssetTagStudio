@@ -2,7 +2,31 @@ import { useLayoutEffect, useRef } from 'react';
 import type { StudioView } from '../contracts';
 import { ToolIcon } from '../ToolIcon';
 import { PageHeading } from '../ui';
-import { NAVIGATION } from '../workspace';
+import { favoriteHref, NAVIGATION } from '../workspace';
+import './favorites-workspace.css';
+
+export function FavoriteToolStrip({ view, favorites }: { view: StudioView; favorites: readonly StudioView[] }) {
+  const list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = list.current;
+    const current = row?.querySelector('[aria-current="page"]');
+    if (!row || !current) return;
+    const item = current.getBoundingClientRect();
+    const bounds = row.getBoundingClientRect();
+    if (item.left < bounds.left) row.scrollLeft += item.left - bounds.left;
+    else if (item.right > bounds.right) row.scrollLeft += item.right - bounds.right;
+  }, [view, favorites]);
+
+  return <nav className="saved-tool-strip" aria-label="Saved tools">
+    <a className="saved-tool-index" href="#/favorites"><ToolIcon view="favorites" />All favorites</a>
+    <div ref={list}>
+      {NAVIGATION.flatMap(group => group.items).filter(tool => favorites.includes(tool.view)).map(tool =>
+        <a key={tool.view} href={favoriteHref(tool.view)} aria-current={tool.view === view ? 'page' : undefined}>
+          <ToolIcon view={tool.view} />{tool.title}
+        </a>)}
+    </div>
+  </nav>;
+}
 
 export function FavoritesPage({ favorites, onRemove }: {
   favorites: readonly StudioView[];
@@ -30,7 +54,7 @@ export function FavoritesPage({ favorites, onRemove }: {
       return <section className="favorite-group" key={group} aria-label={group}>
         <h2>{group}</h2>
         <ul>{saved.map(({ view, title }) => <li key={view}>
-          <a href={`#/${view}`}><ToolIcon view={view} /><span>{title}</span></a>
+          <a href={favoriteHref(view)}><ToolIcon view={view} /><span>{title}</span></a>
           <button className="favorite-button" type="button" aria-label={`Remove ${title} from Favorites`} title="Remove from Favorites"
             onClick={event => {
               if (event.detail === 0) nextFocus.current = favorites.indexOf(view);

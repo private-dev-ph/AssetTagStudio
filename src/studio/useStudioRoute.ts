@@ -1,24 +1,24 @@
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { viewFromHash } from './workspace';
+import { routeFromHash } from './workspace';
 
 export function useStudioRoute() {
-  const [view, setView] = useState(() => viewFromHash(window.location.hash));
+  const [route, setRoute] = useState(() => routeFromHash(window.location.hash));
   useEffect(() => {
-    let target = viewFromHash(window.location.hash);
+    let target = routeFromHash(window.location.hash);
     let transition: ViewTransition | undefined;
     function changed() {
-      const next = viewFromHash(window.location.hash);
-      if (target === next) return;
+      const next = routeFromHash(window.location.hash);
+      if (target.view === next.view && target.inFavorites === next.inFavorites) return;
       target = next;
       transition?.skipTransition();
       if (typeof document.startViewTransition !== 'function' || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        setView(next);
+        setRoute(next);
         return;
       }
       // Snapshot only the workspace. Navigation stays interactive while the old and new tools fade.
       const current = document.startViewTransition(() => {
-        if (target === next) flushSync(() => setView(next));
+        if (target === next) flushSync(() => setRoute(next));
       });
       transition = current;
       void current.ready.catch(() => { /* Superseded or unsupported snapshots fall back to the live page. */ });
@@ -27,5 +27,5 @@ export function useStudioRoute() {
     window.addEventListener('hashchange', changed);
     return () => { window.removeEventListener('hashchange', changed); transition?.skipTransition(); };
   }, []);
-  return view;
+  return route;
 }

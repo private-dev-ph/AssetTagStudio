@@ -11,9 +11,16 @@ export const NAVIGATION: { group: ToolGroup; items: { view: StudioView; title: s
   { group: 'Design', items: [{ view: 'templates', title: 'Templates' }, { view: 'payload-builder', title: 'QR payload builder' }, { view: 'calibration', title: 'Printer setup' }] },
   { group: 'Tools', items: [{ view: 'code-inspector', title: 'Code inspector' }, { view: 'manifest', title: 'Asset manifest' }, { view: 'fieldlens', title: 'FieldLens export' }] },
 ];
-export function viewFromHash(hash: string): StudioView {
-  const key = hash.replace(/^#\/?/, '');
-  return NAVIGATION.flatMap(group => group.items).find(item => item.view === key)?.view ?? 'asset-labels';
+export function favoriteHref(view: StudioView) {
+  return view === 'favorites' ? '#/favorites' : `#/favorites/${view}`;
+}
+
+export function routeFromHash(hash: string) {
+  const path = hash.replace(/^#\/?/, '');
+  const inFavorites = path.startsWith('favorites/');
+  const key = inFavorites ? path.slice('favorites/'.length) : path;
+  const tool = NAVIGATION.flatMap(group => group.items).find(item => item.view === key);
+  return { view: tool?.view ?? (inFavorites ? 'favorites' : 'asset-labels'), inFavorites };
 }
 export type WorkspaceSnapshot = { dataset: Dataset; template: LabelTemplate; page: PageSettings; idField: string; selected: Set<string>; hiddenFields: Set<string> };
 export function estimateSnapshot(snapshot: WorkspaceSnapshot): number {

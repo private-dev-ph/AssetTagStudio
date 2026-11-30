@@ -46,7 +46,7 @@ The `feature-expansion` branch adds the twelve tools below. Verification runs lo
 | FieldLens Export | A matching PDF/CSV identity package with validated `fieldlens://asset/ID` codes. CSV is an exchange contract; a receiver importer is not verified. |
 | Printer Profiles | Named local calibration profiles, active selection, rename, JSON portability and reset. |
 
-Select the star beside a tool’s title to save it to **Favorites**, the first destination in the mobile dock and desktop sidebar. Favorites are saved in this browser. The desktop sidebar also gives one-click access to up to three saved tools.
+Select the star beside a tool’s title to save it to **Favorites**, the first destination in the mobile dock and desktop sidebar. Opening a saved tool keeps you in Favorites. Use the saved-tool links above the workspace to switch between your tools, or **All favorites** to return to the list. Favorites are saved in this browser. The desktop sidebar also gives one-click access to up to three saved tools.
 
 Create, Data, Design and Tools share one in-memory dataset. On phones and smaller tablets, scroll down or tap **Tool dock** at the bottom of the screen to see the groups. Choose a group to return to its last tool. Tap the workspace, tap the dock tab again, or press Escape to tuck the groups away. The links above the workspace open other tools in the current group.
 

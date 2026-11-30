@@ -1,5 +1,11 @@
 # Feature expansion checklist
 
+## Favorites workspace
+
+| Feature | Branch | Status | Files | Checkpoint | Tests and integration |
+|---|---|---|---|---|---|
+| Scoped tool routes and saved-tool navigation | favorite-workspace | Ready to merge | App, ToolNavigation, FavoritesPage, useStudioRoute, workspace, browser tests | Branch base 32f8f42 | 182 unit tests and five local Favorites browser cases passed. Dock layout refinement pending. |
+
 ## Floating mobile navigation
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |

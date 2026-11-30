@@ -19,7 +19,7 @@ function withFavorite(current: StudioView[], tool: Tool, selected: boolean) {
   return tools.filter(item => item === tool ? selected : current.includes(item));
 }
 
-export function useFavorites(view: StudioView) {
+export function useFavorites() {
   const [favorites, setFavorites] = useState(readFavorites);
   const [unsaved, setUnsaved] = useState<StudioView[]>([]);
 
@@ -55,10 +55,10 @@ export function useFavorites(view: StudioView) {
       setUnsaved(current => withFavorite(current, tool, true));
     }
   }
-  return { view, favorites, toggle, sessionOnly: unsaved.length > 0 };
+  return { favorites, toggle, sessionOnly: unsaved.length > 0 };
 }
 
-export const FavoritesContext = createContext<ReturnType<typeof useFavorites> | null>(null);
+export const FavoritesContext = createContext<(ReturnType<typeof useFavorites> & { view: StudioView }) | null>(null);
 
 export function FavoriteButton({ title }: { title: string }) {
   const state = useContext(FavoritesContext);
