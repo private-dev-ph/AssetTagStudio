@@ -428,7 +428,7 @@ function App() {
       </main>
     </div>
     <footer className="site-footer">
-      <p className="footer-privacy">Your data stays on your device. We do not store or collect any data :)</p>
+      <p className="footer-privacy"><span>Your data stays on your device.</span>{' '}<span>We do not store or collect any data :)</span></p>
       <p className="footer-brand">AssetTag Studio</p>
       <nav aria-label="Project links">
         <a href="https://github.com/private-dev-ph/AssetTagStudio" target="_blank" rel="noopener noreferrer">GitHub Repo</a>

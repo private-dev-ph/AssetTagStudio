@@ -58,7 +58,10 @@ export function FloatingToolDock({ group, children }: { group: ToolGroup; childr
       setOpen(false);
     };
     const outsideClick = (event: MouseEvent) => {
-      if (event.target instanceof Node && !dock.current?.contains(event.target)) dismiss();
+      const target = event.target;
+      if (!(target instanceof Element) || dock.current?.contains(target)) return;
+      if (target.closest('a[href^="#/"], .brand[href="#top"], [data-tool-navigation]')) return;
+      dismiss();
     };
     const escape = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented) dismiss();
@@ -85,9 +88,12 @@ export function FloatingToolDock({ group, children }: { group: ToolGroup; childr
       </svg>
     </button>
     <nav id={panelId} className="group-dock" aria-label="Tool groups" data-active={group} inert={!open}>
-      <svg className="dock-indicator" viewBox="0 0 96 72" aria-hidden="true" focusable="false">
-        <path className="dock-crest" d="M0 24C20 24 25 4 48 4S76 24 96 24V26H0Z" />
-        <circle className="dock-dot" cx="48" cy="34" r="22" ref={dot} />
+      <svg className="dock-crest" viewBox="0 0 96 96" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path className="dock-crest-shape" d="M0 24C17 24 24 8 48 8S79 24 96 24V96H0Z" />
+        <path className="dock-crest-edge" d="M0 24C17 24 24 8 48 8S79 24 96 24" />
+      </svg>
+      <svg className="dock-indicator" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle className="dock-dot" cx="12" cy="12" r="12" ref={dot} />
       </svg>
       {children}
     </nav>

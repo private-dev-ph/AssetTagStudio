@@ -1,5 +1,11 @@
 # Expansion handoff
 
+## Mobile dock alignment
+
+Work started from local `feature-expansion` at `cb2e06c` on `align-mobile-dock`. The upload control landed in `42f6398` and the dock and footer in `8c1ef6c`. The selected icon rises 8 CSS pixels. Its 34px highlight stays centered on the icon. The separate crest meets the tray border inside the rounded corners. Edge measured all five groups at 320, 393 and 844px, including short landscape.
+
+The dock remains open or collapsed across page changes. Open and collapsed icons matched their pre-navigation pixels halfway through a native workspace transition in Edge. The welcome file picker fills the mobile action column. Footer sentences move onto separate rows before the font shrinks, with balanced wrapping at enlarged text settings. Development remains on loopback port 5175. A separate Wi-Fi preview serves static production assets on port 5185. Reload on the phone to pick up a new build.
+
 ## Collapsible mobile dock
 
 Starting expansion commit `d9008a2`. On local `feature-expansion`, the dock branch merged at `f1b4445`, the Favorites workspace at `df57876` and the centered navigation refinement at `b8bc382`. All merged cleanly. The integration tree matches tested feature tip `953f847`. The local development app runs at http://127.0.0.1:5175/ and production preview at http://127.0.0.1:4173/. Main is still `3450713`. The integrated source is verified. The current local branch tip includes the verification record and can be read with git rev-parse feature-expansion.

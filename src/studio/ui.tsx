@@ -218,7 +218,7 @@ export function ToolFrame({ title, description, children }: { title: string; des
   return <section className="studio-page" aria-label={title}><PageHeading key={title} title={title}>{description}</PageHeading>{children}</section>;
 }
 export function NoDataset({ onImport }: { onImport: () => void }) {
-  return <div className="tool-card"><h2>Start with a dataset</h2><p>Import a spreadsheet or try sample data in Asset Labels.</p><button className="primary-button" onClick={onImport}>Go to Asset Labels</button></div>;
+  return <div className="tool-card"><h2>Start with a dataset</h2><p>Import a spreadsheet or try sample data in Asset Labels.</p><button className="primary-button" data-tool-navigation onClick={onImport}>Go to Asset Labels</button></div>;
 }
 export function ColumnSelect({ label, dataset, value, onChange, optional = false, disabled = false }: { label: string; dataset: Dataset; value: string; onChange: (value: string) => void; optional?: boolean; disabled?: boolean }) {
   return <label className="tool-control">{label}<select aria-label={label} value={value} disabled={disabled} onChange={event => onChange(event.target.value)}><option value="">{optional ? 'Not mapped' : 'Choose a column'}</option>{dataset.columns.map(column => <option key={column} value={column}>{column}</option>)}</select></label>;
