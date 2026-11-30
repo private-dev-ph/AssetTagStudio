@@ -2,6 +2,8 @@
 
 ## Mobile dock alignment
 
+The follow-up on `fix-dock-press-state` began at `aa362a5`. Holding down the selected link painted its background over the badge. The active link now keeps its resting geometry and transparent background during a press. Keyboard focus outlines the badge. Mouse, touch and keyboard checks passed. The next verification is the integrated production build.
+
 Work started from local `feature-expansion` at `cb2e06c` on `align-mobile-dock`. The upload control landed in `42f6398` and the dock and footer in `8c1ef6c`. The selected icon rises 8 CSS pixels. Its 34px highlight stays centered on the icon. The separate crest meets the tray border inside the rounded corners. Edge measured all five groups at 320, 393 and 844px, including short landscape.
 
 The dock remains open or collapsed across page changes. Open and collapsed icons matched their pre-navigation pixels halfway through a native workspace transition in Edge. The welcome file picker fills the mobile action column. Footer sentences move onto separate rows before the font shrinks, with balanced wrapping at enlarged text settings. Development remains on loopback port 5175. A separate Wi-Fi preview serves static production assets on port 5185. Reload on the phone to pick up a new build.

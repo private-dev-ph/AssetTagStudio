@@ -290,8 +290,20 @@
     font-weight: 600;
     text-decoration: none;
   }
-  .group-dock a[aria-current] { color: var(--accent-dark); font-weight: 750; }
+  .group-dock a[aria-current] {
+    color: var(--accent-dark);
+    font-weight: 750;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* The raised icon and its badge live on separate layers. Keep them aligned during a press. */
+  .group-dock a[aria-current]:active { background: transparent; transform: none; }
   .group-dock a:focus-visible { outline-offset: -2px; }
+  .group-dock a[aria-current]:focus-visible { outline: none; }
+  .group-dock:has(a[aria-current]:focus-visible) .dock-indicator {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 50%;
+  }
   .group-dock a > span { white-space: nowrap; }
   .group-dock a > svg {
     position: relative;

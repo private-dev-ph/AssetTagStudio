@@ -1,5 +1,36 @@
 import { expect, test } from '@playwright/test';
 
+test('pressing the current dock item preserves its badge and keyboard focus ring', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#/favorites');
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await page.getByRole('button', { name: 'Show tool dock' }).click();
+  const dock = page.getByRole('navigation', { name: 'Tool groups' });
+  const link = dock.getByRole('link', { name: 'Favorites', exact: true });
+  const indicator = dock.locator('.dock-indicator');
+  await link.hover();
+  await dock.evaluate(async panel => { await Promise.all(panel.getAnimations().map(a => a.finished)); });
+  const clip = (await indicator.boundingBox())!;
+  const before = await page.screenshot({ clip });
+  await page.mouse.down();
+  await link.evaluate(async element => { await Promise.all(element.getAnimations().map(a => a.finished)); });
+  expect((await page.screenshot({ clip })).equals(before)).toBe(true);
+  await page.mouse.up();
+  await link.click();
+  await expect(link).toHaveAttribute('aria-current', 'true');
+  await expect(page).toHaveURL(/#\/favorites$/);
+  expect((await page.screenshot({ clip })).equals(before)).toBe(true);
+
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(link).toBeFocused();
+  await expect(indicator).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(link).toBeFocused();
+  await expect(indicator).toHaveCSS('outline-style', 'solid');
+});
+
 for (const viewport of [{ width: 320, height: 640 }, { width: 393, height: 852 }, { width: 844, height: 390 }]) {
   test(`the active dock icon lifts with its highlight at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
