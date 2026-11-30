@@ -4,6 +4,8 @@
 
 Work started from local `feature-expansion` at `5b66cad`. The shared help overlay on `position-help-beside-controls` uses the available space beside each trigger, measures the height after the text has wrapped, and keeps 12px clear at the viewport edges. If neither side offers 112px it uses vertical placement. At 320px the Asset Labels heading opens help on the left and Printer Profile Details opens on the right.
 
+The implementation and regression tests merged locally at `d14b1bf`. The scroll test waits for the sample dataset and checks that its trigger actually leaves the viewport. All 182 unit tests and 76 production Edge tests passed. Lint and the production build passed. The Wi-Fi preview was verified at phone widths.
+
 ## Mobile dock alignment
 
 The follow-up on `fix-dock-press-state` began at `aa362a5` and merged into local `feature-expansion` at `6b2ca3a` with the same tree as the tested patch `8becdde`. Holding down the selected link painted its background over the badge. The active link now keeps its resting geometry and transparent background during a press. Keyboard focus outlines the badge. The Wi-Fi preview serves the patch on port 5185. Mouse, emulated touch and forced-colors keyboard checks passed. The build, lint and 182 unit tests passed. The full production Edge run passed 74 of 75 tests. One file-picker test timed out during initial page load and passed on its isolated rerun against the same build.

@@ -4,7 +4,7 @@
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |
 |---|---|---|---|---|---|
-| Place page and contextual help beside the trigger | position-help-beside-controls | Testing | ui.tsx and help-overlays.spec.ts | Started at 5b66cad | Edge measured an 8px horizontal gap on both sides at 320px and the right side at 1280px. |
+| Place page and contextual help beside the trigger | position-help-beside-controls | Complete | ui.tsx and help-overlays.spec.ts | 43ee20a | Merged locally at d14b1bf. Edge measured an 8px gap on both sides at 320px and the right side at 1280px. All 76 production browser tests passed. |
 
 ## Mobile dock alignment
 
