@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent as ReactFocusEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent as ReactFocusEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Dataset } from '../types';
 import './hints.css';
@@ -45,7 +45,12 @@ function useHintDisclosure() {
       pointerTimer.current = setTimeout(() => {
         hovered.current = false;
         pointerTimer.current = null;
-        if (document.getSelection()?.toString() && open) {
+        const selection = document.getSelection();
+        const selectionIsInPanel = selection && !selection.isCollapsed && (
+          (selection.anchorNode !== null && panel.current?.contains(selection.anchorNode)) ||
+          (selection.focusNode !== null && panel.current?.contains(selection.focusNode))
+        );
+        if (!dismissed.current && selectionIsInPanel && open) {
           pinned.current = true;
           return;
         }
@@ -79,7 +84,11 @@ function useHintDisclosure() {
     setOpen(true);
   };
   const dismiss = () => {
+    if (pointerTimer.current) clearTimeout(pointerTimer.current);
+    pointerTimer.current = null;
     pinned.current = false;
+    hovered.current = false;
+    focused.current = false;
     dismissed.current = true;
     setOpen(false);
   };
@@ -132,8 +141,8 @@ function useHintDisclosure() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && (open || pinned.current)) {
         const focusWasInPanel = panel.current?.contains(document.activeElement);
-        dismiss();
         if (focusWasInPanel) button.current?.focus();
+        dismiss();
       }
     };
     document.addEventListener('pointerdown', onPointerDown, true);
@@ -147,17 +156,25 @@ function useHintDisclosure() {
   return { open, id, buttonId, button, panel, position, preview, continuePointer, leave, focusEnter, focusLeave, togglePin, dismiss };
 }
 
-function HintPanel({ id, open, panelRef, position, onPointerEnter, onPointerLeave, onFocusCapture, onBlurCapture, children }: {
-  id: string;
-  open: boolean;
-  panelRef: RefObject<HTMLDivElement | null>;
-  position: CSSProperties;
-  onPointerEnter: () => void;
-  onPointerLeave: () => void;
-  onFocusCapture: () => void;
-  onBlurCapture: (event: ReactFocusEvent<HTMLDivElement>) => void;
+type HintState = ReturnType<typeof useHintDisclosure>;
+
+function HintControl({ hint, className, ariaLabel, label }: {
+  hint: HintState;
+  className: string;
+  ariaLabel?: string;
+  label?: ReactNode;
+}) {
+  return <button ref={hint.button} id={hint.buttonId} type="button" className={className} aria-label={ariaLabel} aria-expanded={hint.open} aria-controls={hint.id} aria-describedby={hint.open ? hint.id : undefined} onClick={hint.togglePin}
+    onPointerEnter={() => hint.preview('pointer')} onPointerLeave={() => hint.leave('pointer')} onFocus={hint.focusEnter} onBlur={hint.focusLeave}>
+    <HelpIcon />{label}
+  </button>;
+}
+
+function HintPanel({ hint, children }: {
+  hint: HintState;
   children: ReactNode;
 }) {
+  const { id, open, panel: panelRef, position } = hint;
   return createPortal(<div
     ref={panelRef}
     className={`hint-panel${open ? ' is-open' : ''}`}
@@ -167,10 +184,10 @@ function HintPanel({ id, open, panelRef, position, onPointerEnter, onPointerLeav
     aria-hidden={!open}
     inert={!open}
     style={position}
-    onPointerEnter={onPointerEnter}
-    onPointerLeave={onPointerLeave}
-    onFocusCapture={onFocusCapture}
-    onBlurCapture={onBlurCapture}
+    onPointerEnter={hint.continuePointer}
+    onPointerLeave={() => hint.leave('pointer')}
+    onFocusCapture={hint.focusEnter}
+    onBlurCapture={hint.focusLeave}
   >
     <div className="hint-panel-inner"><div className="hint-panel-copy">{children}</div></div>
   </div>, document.body);
@@ -178,13 +195,9 @@ function HintPanel({ id, open, panelRef, position, onPointerEnter, onPointerLeav
 
 export function HelpDetails({ label, children }: { label: string; children: ReactNode }) {
   const hint = useHintDisclosure();
-  const panelEvents = { onPointerEnter: hint.continuePointer, onPointerLeave: () => hint.leave('pointer'), onFocusCapture: hint.focusEnter, onBlurCapture: hint.focusLeave };
   return <div className="help-details">
-    <button ref={hint.button} id={hint.buttonId} type="button" className="help-summary" aria-expanded={hint.open} aria-controls={hint.id} aria-describedby={hint.open ? hint.id : undefined} onClick={hint.togglePin}
-      onPointerEnter={() => hint.preview('pointer')} onPointerLeave={() => hint.leave('pointer')} onFocus={hint.focusEnter} onBlur={hint.focusLeave}>
-      <HelpIcon />{label}
-    </button>
-    <HintPanel panelRef={hint.panel} id={hint.id} open={hint.open} position={hint.position} {...panelEvents}>{children}</HintPanel>
+    <HintControl hint={hint} className="help-summary" label={label} />
+    <HintPanel hint={hint}>{children}</HintPanel>
   </div>;
 }
 
@@ -193,12 +206,9 @@ export function PageHeading({ title, children }: { title: string; children: Reac
   return <header className="tool-heading">
     <div className="heading-row">
       <h1>{title}</h1>
-      <button ref={hint.button} id={hint.buttonId} type="button" className="page-help" aria-label={`Help for ${title}`} aria-expanded={hint.open} aria-controls={hint.id} aria-describedby={hint.open ? hint.id : undefined} onClick={hint.togglePin}
-        onPointerEnter={() => hint.preview('pointer')} onPointerLeave={() => hint.leave('pointer')} onFocus={hint.focusEnter} onBlur={hint.focusLeave}>
-        <HelpIcon />
-      </button>
+      <HintControl hint={hint} className="page-help" ariaLabel={`Help for ${title}`} />
     </div>
-    <HintPanel panelRef={hint.panel} id={hint.id} open={hint.open} position={hint.position} onPointerEnter={hint.continuePointer} onPointerLeave={() => hint.leave('pointer')} onFocusCapture={hint.focusEnter} onBlurCapture={hint.focusLeave}>{children}</HintPanel>
+    <HintPanel hint={hint}>{children}</HintPanel>
   </header>;
 }
 

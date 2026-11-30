@@ -9,8 +9,10 @@ test('page help previews on focus and hover, pins on click, and dismisses on Esc
   await trigger.focus();
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await expect(panel).toBeVisible();
+  await panel.evaluate((element: HTMLElement) => { element.tabIndex = -1; element.focus(); });
   await page.keyboard.press('Escape');
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger).toBeFocused();
 
   await trigger.evaluate((element: HTMLElement) => element.blur());
   await trigger.hover();
@@ -97,6 +99,22 @@ test('selecting help text preserves the preview until an explicit dismissal', as
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await page.locator('h1').click({ position: { x: 2, y: 2 } });
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('selecting unrelated page text does not pin a hovered help preview', async ({ page }) => {
+  await page.goto('/#/asset-labels');
+  const trigger = page.getByRole('button', { name: 'Help for Asset labels', exact: true });
+  await trigger.hover();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('.welcome-card p').evaluate(element => {
+    const selection = document.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+  });
+  await page.mouse.move(2, 2);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false', { timeout: 1000 });
 });
 
 test('overlay opacity reverses smoothly and reduced motion removes the transition', async ({ page }) => {
