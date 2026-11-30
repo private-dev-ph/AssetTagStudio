@@ -21,17 +21,17 @@
 }
 :root[data-theme='dark'] .brand img { color-scheme: dark; }
 .app-shell > .studio-layout { width: 100%; flex: 1 0 auto; }
-.site-footer { margin-top: auto; container-type: inline-size; }
+.site-footer { margin-top: auto; container-type: inline-size; padding-inline: clamp(12px, 4vw, 24px); }
 .site-footer .footer-privacy {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   column-gap: .4em;
-  /* Keep each sentence intact with wider system fallbacks (for example Arial on Linux). */
-  font-size: clamp(.625rem, 5.5cqi, .75rem);
+  font-size: var(--footer-privacy-size, .75rem);
   text-align: center;
 }
 .site-footer .footer-privacy > span { min-width: 0; text-wrap: balance; }
+.footer-privacy[data-measuring] > span { flex: none; inline-size: max-content; white-space: nowrap; }
 @media (min-width: 1100px) {
   .app-shell > .site-footer { padding-block: 12px; }
   .studio-nav-column { align-self: stretch; min-height: 0; contain: size; }

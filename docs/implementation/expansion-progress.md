@@ -1,5 +1,11 @@
 # Feature expansion checklist
 
+## Local browser verification
+
+| Feature | Branch | Status | Files | Checkpoint | Tests and integration |
+|---|---|---|---|---|---|
+| Fit the actual footer font and isolate local browser runs | stabilize-local-browser-checks | Ready to merge | SiteFooter.tsx, workspace-shell.css, footer-text.spec.ts, Playwright configuration, local production server and deployment guide | c527bc6 → d831b97, b377e6a, 486c4b7 | All 201 unit tests, type checking, lint and production build passed. Two fresh local Edge sessions passed 40/40 and 39/39 browser tests without retries. Both tested fonts fit at 240px, 256px and 320px. |
+
 ## Pull request browser regressions
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |
