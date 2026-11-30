@@ -35,20 +35,10 @@ async function expectNavigationTransition(page: Page) {
   await expect.poll(() => page.locator('html').getAttribute('data-nav-transition-started'), { timeout: 3000 }).toBe('true');
 }
 
-async function dockIndicatorGeometry(page: Page) {
+async function dockIndicatorCenter(page: Page) {
   return page.locator('.dock-indicator').evaluate(element => {
     const rect = element.getBoundingClientRect();
-    const circle = element.querySelector<SVGCircleElement>('.dock-dot')!;
-    const crest = element.querySelector('.dock-crest');
-    return {
-      left: rect.left,
-      center: rect.left + rect.width / 2,
-      top: rect.top,
-      width: rect.width,
-      height: rect.height,
-      circleRadius: Number(circle.getAttribute('r')),
-      hasCrest: Boolean(crest),
-    };
+    return rect.left + rect.width / 2;
   });
 }
 
@@ -110,24 +100,17 @@ test('mobile dock and tool strip highlights glide, stay visible, and track resiz
   const dock = page.getByRole('navigation', { name: 'Tool groups' });
   await page.getByRole('button', { name: 'Show tool dock' }).click();
   await expect(dock.getByRole('link')).toHaveCount(5);
-  const startDock = await dockIndicatorGeometry(page);
+  const startDock = await dockIndicatorCenter(page);
   await armTransition(page, '.dock-indicator', 'left', '');
   await dock.getByRole('link', { name: 'Data' }).click();
   await expect(page).toHaveURL(/#\/data-health$/);
   await expectNavigationTransition(page);
-  const midDock = await dockIndicatorGeometry(page);
+  const midDock = await dockIndicatorCenter(page);
   const targetDockLink = await dock.locator("a[href='#/data-health']").boundingBox();
-  expect(midDock.center).toBeGreaterThan(startDock.center + 12);
-  expect(midDock.center).toBeLessThan(targetDockLink!.x + targetDockLink!.width / 2);
-  const dockLayer = await page.locator('.group-dock').evaluate(owner => ({
-    linkBackground: getComputedStyle(owner.querySelector('a[aria-current]')!).backgroundColor,
-    activeIconY: owner.querySelector('a[aria-current] svg')!.getBoundingClientRect().y,
-    inactiveIconY: owner.querySelector('a:not([aria-current]) svg')!.getBoundingClientRect().y,
-  }));
-  expect(dockLayer.linkBackground).toBe('rgba(0, 0, 0, 0)');
-  expect(dockLayer.activeIconY).toBeLessThan(dockLayer.inactiveIconY - 5);
-  expect(midDock.circleRadius).toBeGreaterThanOrEqual(20);
-  expect(midDock.hasCrest).toBe(true);
+  expect(midDock).toBeGreaterThan(startDock + 12);
+  expect(midDock).toBeLessThan(targetDockLink!.x + targetDockLink!.width / 2);
+  await expect(dock.locator('a[aria-current]')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(dock.locator('.dock-crest')).toBeVisible();
 
   const strip = page.locator('.tool-nav-group[data-current="true"]');
   const startStrip = await markerGeometry(page, '.tool-nav-group[data-current="true"]', 'a');
@@ -148,7 +131,6 @@ test('mobile dock and tool strip highlights glide, stay visible, and track resiz
   expect(Number(stripLayer.link.zIndex)).toBeGreaterThan(Number(stripLayer.marker.zIndex));
 
   await page.setViewportSize({ width: 320, height: 420 });
-  await page.getByRole('button', { name: /tool dock/i }).click();
   await expect(dock).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   for (const link of await dock.getByRole('link').all()) {

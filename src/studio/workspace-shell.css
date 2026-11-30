@@ -7,7 +7,16 @@
 }
 .app-shell > .topbar, .app-shell > .site-footer { flex: none; }
 .app-shell > .studio-layout { width: 100%; flex: 1 0 auto; }
-.site-footer { margin-top: auto; }
+.site-footer { margin-top: auto; container-type: inline-size; }
+.site-footer .footer-privacy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: .4em;
+  font-size: clamp(.625rem, 5.9cqi, .75rem);
+  text-align: center;
+}
+.site-footer .footer-privacy > span { min-width: 0; text-wrap: balance; }
 @media (min-width: 1100px) {
   .app-shell > .site-footer { padding-block: 12px; }
   .studio-nav-column { align-self: stretch; min-height: 0; contain: size; }
@@ -75,6 +84,14 @@
 ::view-transition { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .tool-view { view-transition-name: studio-tool; }
+  /* Keep the visible dock control above both workspace snapshots during route changes. */
+  @media (max-width: 1099px) {
+    .floating-tool-dock[data-open='true'] .group-dock,
+    .dock-tab:not([hidden]) { view-transition-name: studio-dock; }
+    ::view-transition-group(studio-dock) { z-index: 1; animation: none; }
+    ::view-transition-old(studio-dock) { display: none; }
+    ::view-transition-new(studio-dock) { animation: none; mix-blend-mode: normal; }
+  }
   .tool-view .tool-heading { animation: none; }
   ::view-transition-group(studio-tool) { animation: none; }
   ::view-transition-old(studio-tool), ::view-transition-new(studio-tool) {

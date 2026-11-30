@@ -1,5 +1,46 @@
 import { expect, test } from '@playwright/test';
 
+for (const viewport of [{ width: 320, height: 640 }, { width: 393, height: 852 }, { width: 844, height: 390 }]) {
+  test(`the active dock icon lifts with its highlight at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#/favorites');
+    if (viewport.width === 320) await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await page.getByRole('button', { name: 'Show tool dock' }).click();
+    const dock = page.getByRole('navigation', { name: 'Tool groups' });
+    for (const link of await dock.getByRole('link').all()) {
+      await link.click();
+      await expect(link).toHaveAttribute('aria-current', 'true');
+      const geometry = await dock.evaluate(nav => {
+        const dot = nav.querySelector('.dock-dot')!.getBoundingClientRect();
+        const label = nav.querySelector('a[aria-current] span')!.getBoundingClientRect();
+        const active = nav.querySelector('a[aria-current] svg')!.getBoundingClientRect();
+        const idle = nav.querySelector('a:not([aria-current]) svg')!.getBoundingClientRect();
+        const tray = nav.getBoundingClientRect();
+        const crest = nav.querySelector('.dock-crest-edge')!.getBoundingClientRect();
+        const style = getComputedStyle(nav);
+        return {
+          lift: (idle.y + idle.height / 2) - (active.y + active.height / 2),
+          offsetX: (dot.x + dot.width / 2) - (active.x + active.width / 2),
+          offsetY: (dot.y + dot.height / 2) - (active.y + active.height / 2),
+          labelGap: label.top - dot.bottom,
+          iconPadding: (dot.width - active.width) / 2,
+          seamOffset: crest.bottom - (tray.top + parseFloat(style.borderTopWidth) / 2),
+          flatEdgeClearance: Math.min(crest.left - tray.left - parseFloat(style.borderTopLeftRadius),
+            tray.right - parseFloat(style.borderTopRightRadius) - crest.right),
+        };
+      });
+      expect(geometry.lift).toBeCloseTo(8, 0);
+      expect(Math.abs(geometry.offsetX)).toBeLessThan(1);
+      expect(Math.abs(geometry.offsetY)).toBeLessThan(1);
+      expect(geometry.labelGap).toBeGreaterThanOrEqual(1);
+      expect(geometry.iconPadding).toBeGreaterThanOrEqual(5.9);
+      expect(Math.abs(geometry.seamOffset)).toBeLessThan(.75);
+      expect(geometry.flatEdgeClearance).toBeGreaterThanOrEqual(-.5);
+    }
+  });
+}
+
 test('the dock stretches on a long jump and settles around the selected icon', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });

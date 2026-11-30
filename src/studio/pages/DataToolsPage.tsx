@@ -58,7 +58,7 @@ function HealthPage(props: DataToolsPageProps & { dataset: Dataset }) {
     </section><section className="tool-card"><h2>Preview a safe fix</h2><div className="tool-row"><label className="tool-control">Fix<select aria-label="Fix" value={fix} onChange={event => { setFix(event.target.value as HealthFix); setPreview(null); }}><option value="trim">Trim cell whitespace</option><option value="headers">Normalize header whitespace</option><option value="empty-columns">Remove empty columns</option><option value="case">Uppercase a column</option></select></label>{fix === 'case' && <ColumnSelect label="Column" dataset={dataset} value={fixColumn} onChange={value => { setFixColumn(value); setPreview(null); }} />}</div>
       <button className="secondary-button" disabled={props.busy} onClick={runPreview}>Preview fix</button><ErrorText message={error} />
       {preview && <div className="tool-preview"><p>{preview.description}</p><button className="primary-button" disabled={props.busy || preview.changed === 0} onClick={apply}>Apply fix</button></div>}
-      <button className="secondary-button" onClick={() => props.onNavigate('id-generator')}>Generate missing IDs</button>
+      <button className="secondary-button" data-tool-navigation onClick={() => props.onNavigate('id-generator')}>Generate missing IDs</button>
     </section></div>
   </ToolFrame>;
 }

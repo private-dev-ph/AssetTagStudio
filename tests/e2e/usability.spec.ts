@@ -183,7 +183,7 @@ test('phone and tablet navigation groups route directly, remember tools, and wor
     await expect(groups.getByRole('link', { name: 'Data', exact: true })).toHaveAttribute('aria-current', 'true');
     await tools.getByRole('link', { name: 'Serial tools', exact: true }).click();
     await expect(page).toHaveURL(/#\/serial-tools$/);
-    await page.getByRole('button', { name: 'Show tool dock' }).click();
+    await expect(groups).toBeVisible();
     await groups.getByRole('link', { name: 'Create', exact: true }).click();
     await expect(page).toHaveURL(/#\/asset-labels$/);
     await groups.getByRole('link', { name: 'Data', exact: true }).click();
@@ -200,7 +200,6 @@ test('phone and tablet navigation groups route directly, remember tools, and wor
 
     // Direct hashes select their group, and browser history restores the prior route/group.
     await page.goto('/#/fieldlens');
-    await page.getByRole('button', { name: 'Show tool dock' }).click();
     await expect(groups.getByRole('link', { name: 'Tools', exact: true })).toHaveAttribute('aria-current', 'true');
     await expect(tools.getByRole('link', { name: 'FieldLens export', exact: true })).toHaveAttribute('aria-current', 'page');
     await page.goBack();
