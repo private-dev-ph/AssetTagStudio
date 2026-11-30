@@ -2,7 +2,13 @@
 
 ## Coarse Matrix branding
 
-The branding update started from local feature-expansion at `d8e8015` on `adopt-coarse-matrix-brand`. The source is the owner’s AssetTag-Studio-Coarse-Matrix.zip. The owner selected the tilted hang-tag for the app header. Pair it with the supplied outlined lettering. The browser uses the kit’s size-specific upright icons. Keep the established public and portfolio image URLs. The app artwork and its browser tests landed in `d06baef`. Five screenshots and a 9.6-second GIF were refreshed on the local production build. The capture validated an 11-page download from 245 synthetic records and preserved the existing sample PDF. The portfolio loader and 14 branding-guide links passed. The full production Edge run passed 77 of 78 tests. The Code Inspector test assumed an image-free page. Its revised assertion against the initial image sources passed separately. Ready for local integration into feature-expansion.
+Local `feature-expansion` started this update at `d8e8015`. The supplied kit is AssetTag-Studio-Coarse-Matrix.zip. The owner chose the tilted hang-tag and outlined lettering for the app header. The browser and portfolio tile use the upright mark. The checked-in vectors support a fresh clone without the concept archive. See [the branding guide](../branding.md) for the source files. Artwork commit `d06baef` and showcase commit `374141e` merged without conflicts at `b92a518`. Main remains at `3450713`.
+
+Five screenshots and the 9.6-second GIF were refreshed from a local production build. The capture validated an 11-page download from 245 synthetic records and preserved the existing sample PDF. The portfolio loader and 14 branding-guide links passed. The final build contains the same 15 branding files as the merged checkout. At 320px and 1366px the header renders the supplied teal or mint according to the app theme. Both the developer preview on 127.0.0.1:5175 and the Wi-Fi preview on 192.168.68.125:5185 serve the merged artwork.
+
+Type checking, lint, production build and all 182 unit tests passed. The first production Edge run caught an inspector test that expected the entire document to have zero images. It now checks that pasted content cannot add or replace an image. That test passed independently and in the merged suite. The final two-worker browser run passed 77 of 78 cases. Edge closed during `browser.newContext` before the 20,000-row serial case started. That case passed against the same build with one worker. Vite retains its existing chunk-size advisory.
+
+All branding changes are integrated on the local expansion branch. The concept drafts are owner files outside the tracked change. The public site and portfolio pick up the new identity when the expansion reaches the default deployment branch.
 
 ## Help message placement
 

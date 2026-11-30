@@ -4,7 +4,7 @@
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |
 |---|---|---|---|---|---|
-| Adopt the Coarse Matrix artwork and hang-tag header | adopt-coarse-matrix-brand | Ready to merge | public/branding, header, metadata, README, portfolio-showcase.json and docs/media | d06baef | Eight canonical assets compared with the supplied ZIP. Desktop and mobile header pixels checked in both themes. Five screenshots, the six-frame demo and the portfolio loader verified. Production Edge passed 77/78 initially and the revised inspector image-injection assertion passed its rerun. |
+| Adopt the Coarse Matrix artwork and hang-tag header | adopt-coarse-matrix-brand | Complete | public/branding, app header, metadata, README, portfolio-showcase.json and docs/media | d06baef, 374141e | Merged locally at b92a518. Eight ZIP masters, both themes, five screenshots, six-frame GIF and portfolio loader verified. All 182 unit cases passed. Final production Edge run passed 77/78 together and the remaining serial test passed alone after Edge closed during context creation. |
 
 ## Help message placement
 
