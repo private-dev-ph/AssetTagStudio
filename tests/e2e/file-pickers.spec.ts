@@ -6,9 +6,8 @@ test('spreadsheet picker keeps the welcome artwork and supports keyboard and sam
   await expect(page.getByText('CSV, XLSX or XLS · up to 10 MiB')).toBeVisible();
 
   const choose = page.getByRole('button', { name: 'Choose a file', exact: true });
-  await choose.focus();
   const fileChooser = page.waitForEvent('filechooser');
-  await page.keyboard.press('Enter');
+  await choose.press('Enter');
   const chooser = await fileChooser;
   const csv = { name: 'picker.csv', mimeType: 'text/csv', buffer: Buffer.from('Asset ID,Name\nPICK-1,Keyboard import\n') };
   await chooser.setFiles(csv);
