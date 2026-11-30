@@ -5,6 +5,7 @@ import type { DecodedCode } from '../../features/code-inspector/decode';
 import { decodeImageData, decodeImageFile } from '../../features/code-inspector/client';
 import { analyzeContent } from '../../features/code-inspector/analyze';
 import { previewBlob, sourcePixels } from '../../features/code-inspector/image';
+import { FilePicker } from '../FilePicker';
 
 export function InspectorPage(props: StudioPageProps) {
   const [text, setText] = useState(''); const [result, setResult] = useState<DecodedCode | { text: string; format: 'PASTED' } | null>(null);
@@ -44,7 +45,7 @@ export function InspectorPage(props: StudioPageProps) {
   }
   return <ToolFrame title="Code inspector" description="Inspect QR and Code 128 labels from images, camera frames, or pasted content.">
     <div className="tool-grid"><section className="tool-card"><h2>Inspect a code</h2>
-      <label className="tool-control">Image (PNG / JPEG, up to 10 MiB and 8 megapixels)<input aria-label="Code image" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" disabled={inspecting} onChange={event => { const file = event.currentTarget.files?.[0]; if (file) void inspect(() => file); event.currentTarget.value = ''; }} /></label>
+      <div className="tool-control"><span>Image</span><FilePicker accept="image/png,image/jpeg,.png,.jpg,.jpeg" inputLabel="Code image" buttonText="Choose image" onFile={file => void inspect(() => file)} disabled={inspecting} hint="PNG or JPEG · up to 10 MiB and 8 megapixels" dropTarget /></div>
       <div className="tool-row"><button className="secondary-button" disabled={!props.previewImage || inspecting} onClick={() => void inspect(() => previewBlob(props.previewImage))}>Inspect current label</button>{inspecting && <button className="secondary-button" onClick={() => { decodeController.current?.abort(); setInspecting(false); }}>Cancel inspection</button>}</div>
       <label className="tool-control">Or paste content<textarea aria-label="Inspector content" maxLength={2000} rows={4} value={text} onChange={event => setText(event.target.value)} /></label>
       <button className="primary-button" disabled={!text.trim() || inspecting} onClick={() => { try { analyzeContent(text, props.dataset, props.template); setResult({ text, format: 'PASTED' }); setError(''); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Invalid content.'); } }}>Analyze pasted content</button>
