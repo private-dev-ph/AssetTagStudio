@@ -1,5 +1,9 @@
 # Expansion handoff
 
+## Floating mobile navigation
+
+The local `collapsible-tool-dock` branch began at `d9008a2`. Its fixed tab reveals the tool groups on a downward scroll or tap. The crest moves between the existing group routes. The footer ends 8px below its links on mobile before the device safe area. Phone and tablet hit tests passed. Next steps are the browser regressions, dependent Favorites workspace integration and final verification on `feature-expansion`.
+
 ## Favorites and workspace interactions
 
 Work started from local `feature-expansion` at `13c1141`. Favorites and route transitions landed at `18696db`. Floating help at `42604a1` passed six isolated Edge tests and type checking. Merge `fbfe567` reconciled the heading conflict by keeping the page title, star and new overlay trigger. File controls at `e1713d5` passed three isolated Edge tests and type checking and merged cleanly at `6f5a09c`. The combined application source checkpoint is `56d7ee5`.

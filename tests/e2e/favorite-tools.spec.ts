@@ -42,6 +42,7 @@ test('blocked storage keeps favorites usable for the current visit', async ({ pa
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/#/serial-tools');
   await page.getByRole('button', { name: 'Favorite Serial Tools', exact: true }).click();
+  await page.getByRole('button', { name: 'Show tool dock' }).click();
   await page.getByRole('navigation', { name: 'Tool groups' }).getByRole('link', { name: 'Favorites', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('this tab');
   await expect(page.locator('main').getByRole('link', { name: 'Serial tools' })).toBeVisible();
