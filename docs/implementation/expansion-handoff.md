@@ -1,5 +1,9 @@
 # Expansion handoff
 
+## Favorites and workspace interactions
+
+Work started from local `feature-expansion` at `13c1141`. The main checkout uses `favorite-tools`. The isolated `floating-help` and `file-picker-controls` worktrees share the same base. Favorites will use existing hash routes and store only known tool identifiers. The page shell owns route transitions and footer layout. Shared Help and file picker components own their interactions. Verify the branches locally and integrate them into `feature-expansion`.
+
 ## Mobile tool dock and motion
 
 Local `feature-expansion` integrated `mobile-tool-dock` at `3eeaa61` without conflicts. The feature started at `c248be7`, with verified source `2b56185` and documented tip `7e00951`. Under 1100 CSS pixels, the four group links remember their last tool until reload. Tapping the active group from a long page reveals its sibling links above the workspace. The desktop rail and dock share the existing hash routes. The shared hint disclosure animates height and opacity in both directions and honours reduced motion.

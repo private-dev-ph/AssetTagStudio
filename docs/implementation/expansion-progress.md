@@ -1,5 +1,13 @@
 # Feature expansion checklist
 
+## Favorites and workspace interactions
+
+| Feature | Branch | Status | Scope | Checkpoint | Verification and integration |
+|---|---|---|---|---|---|
+| Favorites, navigation highlights, page transitions and footer | favorite-tools | Testing | Routing, preferences, page shell, desktop and mobile navigation | 13c1141 base | Five local Edge checks cover persistence, cross-tab updates, unavailable storage, footer fit, rapid switching and the CSS fade fallback. Navigation highlight checks in progress. |
+| Floating help | floating-help | Testing | Shared help triggers and panels | 13c1141 base | Isolated keyboard, pointer, viewport and touch checks under way |
+| File picker controls | file-picker-controls | Testing | Spreadsheet, template, printer and image imports | 13c1141 base | Isolated picker, retry and drop checks under way |
+
 ## Mobile tool dock and motion, November 30
 
 | Feature | Branch | Status | Files | Latest checkpoint | Verification | Integration |
