@@ -3,6 +3,8 @@ import type { StudioView } from './contracts';
 import { NAVIGATION, type ToolGroup } from './workspace';
 import { ToolIcon } from './ToolIcon';
 
+const itemByView = new Map(NAVIGATION.flatMap(group => group.items).map(item => [item.view, item]));
+
 const groupIcons: Record<ToolGroup, ReactNode> = {
   Favorites: <><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" /></>,
   Create: <><path d="M3 5h10l7 7-8 8-9-9z" /><circle cx="7.5" cy="9" r="1" /><path d="M16.5 3.5h5m-2.5-2.5v5" /></>,
@@ -54,7 +56,6 @@ export function ToolNavigation({ view, favorites }: { view: StudioView; favorite
     '--sidebar-marker-top': `${sidebarMarker.top}px`,
     '--sidebar-marker-height': `${sidebarMarker.height}px`,
   } as CSSProperties;
-  const itemByView = new Map(NAVIGATION.flatMap(group => group.items).map(item => [item.view, item]));
 
   return <div className="tool-nav">
     <nav className="group-dock" aria-label="Tool groups" data-active={active.group}>
@@ -68,7 +69,7 @@ export function ToolNavigation({ view, favorites }: { view: StudioView; favorite
       })}
     </nav>
     {favorites.length > 0 && <nav className="favorite-shortcuts" aria-label="Favorite shortcuts">
-      <a className="favorite-shortcuts-all" href="#/favorites" aria-current={view === 'favorites' ? 'page' : undefined} onClick={revealToolStrip}>Favorites</a>
+      <a className="favorite-shortcuts-all" href="#/favorites" aria-current={view === 'favorites' ? 'page' : undefined} onClick={revealToolStrip}><ToolIcon view="favorites" /><span>Favorites</span></a>
       {favorites.slice(0, 3).map(favorite => {
         const item = itemByView.get(favorite);
         return item && <a key={favorite} href={`#/${favorite}`} aria-current={view === favorite ? 'page' : undefined} onClick={revealToolStrip}>
@@ -81,7 +82,6 @@ export function ToolNavigation({ view, favorites }: { view: StudioView; favorite
         key={group.group} data-current={group.group === active.group}
         style={{
           '--tool-count': group.items.length,
-          '--tool-index': Math.max(0, group.items.findIndex(item => item.view === view)),
           '--tool-offset': `${Math.max(0, group.items.findIndex(item => item.view === view) * 100)}%`,
         } as CSSProperties}>
         <p>{group.group}</p>

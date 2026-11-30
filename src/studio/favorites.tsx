@@ -33,7 +33,9 @@ export function useFavorites(view: StudioView) {
       }
       const tool = tools.find(item => event.key === prefix + item);
       if (tool) {
-        setFavorites(current => withFavorite(current, tool, event.newValue === '1'));
+        // Another tab may have changed this flag again before this event was delivered.
+        const selected = event.storageArea.getItem(prefix + tool) === '1';
+        setFavorites(current => withFavorite(current, tool, selected));
         setUnsaved(current => current.filter(item => item !== tool));
       }
     }
