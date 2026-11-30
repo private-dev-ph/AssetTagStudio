@@ -113,8 +113,12 @@ function useHintDisclosure() {
       const leftRoom = anchor.left - gap - gutter;
       const placeRight = rightRoom >= preferredWidth || rightRoom >= leftRoom;
       const sideRoom = placeRight ? rightRoom : leftRoom;
-      // A wide trigger can leave too little room on either side for a readable line.
-      const beside = sideRoom >= 112;
+      // Keep a small side panel usable, but fall back vertically when only a
+      // sliver remains. Base the minimum on the rendered copy text size.
+      const copy = popup.querySelector<HTMLElement>('.hint-panel-copy');
+      const fontSize = Number.parseFloat(getComputedStyle(copy ?? popup).fontSize) || 13;
+      const minimumSideWidth = Math.max(80, Math.round(fontSize * 7));
+      const beside = sideRoom >= minimumSideWidth;
       const width = beside ? Math.min(preferredWidth, sideRoom) : preferredWidth;
       const above = anchor.top - gutter - gap;
       const below = viewport.clientHeight - anchor.bottom - gutter - gap;

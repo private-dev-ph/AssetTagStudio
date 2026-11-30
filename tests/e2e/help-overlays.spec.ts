@@ -100,6 +100,32 @@ test('page and contextual hints choose a readable side with a gap and vertical o
   }
 });
 
+test('a narrow side slot fits normal hint text and enlarged text gets a full-width fallback', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/#/calibration');
+  const trigger = page.getByRole('button', { name: 'Printer profile details' });
+  const panel = page.locator(`[id="${await trigger.getAttribute('aria-controls')}"]`);
+  await trigger.scrollIntoViewIfNeeded();
+  // Leave 100px for the panel after the 8px gap and 12px viewport gutter.
+  await trigger.evaluate(button => {
+    button.style.width = `${document.documentElement.clientWidth - button.getBoundingClientRect().left - 120}px`;
+  });
+  await trigger.focus();
+  await expect(panel).toBeVisible();
+  await expect(async () => expectHorizontalPlacement(await hintGeometry(trigger, panel), 'right')).toPass();
+  await page.keyboard.press('Escape');
+  await panel.locator('.hint-panel-copy').evaluate(copy => { copy.style.fontSize = '24px'; });
+  await trigger.click();
+  await expect(panel).toBeVisible();
+  const fallback = await hintGeometry(trigger, panel);
+  expect(fallback.side).toBe('vertical');
+  expect(fallback.left).toBeGreaterThanOrEqual(0);
+  expect(fallback.right).toBeLessThanOrEqual(fallback.viewport.width);
+  expect(fallback.top).toBeGreaterThanOrEqual(0);
+  expect(fallback.bottom).toBeLessThanOrEqual(fallback.viewport.height);
+});
+
 test('pinned page hints reposition through resize and scroll, then close when their anchor leaves view', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 812 });
