@@ -15,7 +15,9 @@ export function PayloadPage(props: StudioPageProps) {
     if (!rows[0]) return { error: 'Select a row in Asset labels to preview a payload.' };
     try { return { result: checkPayload(rows[0], code) }; } catch (reason) { return { error: reason instanceof Error ? reason.message : 'Check the payload.' }; }
   }, [rows, code]);
-  if (!props.dataset) return <NoDataset onImport={() => props.onNavigate('asset-labels')} />;
+  if (!props.dataset) return <ToolFrame title="QR payload builder" description="Compose and validate the content encoded on your labels.">
+    <NoDataset onImport={() => props.onNavigate('asset-labels')} />
+  </ToolFrame>;
   async function validateBatch() {
     validation.current?.abort(); const controller = new AbortController(); validation.current = controller; setValidating(true);
     let failures = 0; const notes: string[] = [];

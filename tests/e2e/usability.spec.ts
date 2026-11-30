@@ -123,6 +123,15 @@ test('desktop tool navigation exposes 13 labelled icon links and view-specific h
   for (const link of await links.all()) {
     expect((await link.innerText()).trim()).not.toBe('');
     await expect(link.locator('svg')).toHaveCount(1);
+    await link.click();
+    await expect(link).toHaveAttribute('aria-current', 'page');
+    const title = await page.getByRole('heading', { level: 1 }).innerText();
+    const pageHelp = page.getByRole('button', { name: `Help for ${title}`, exact: true });
+    await pageHelp.focus();
+    await page.keyboard.press('Space');
+    await expect(pageHelp).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Space');
+    await expect(pageHelp).toHaveAttribute('aria-expanded', 'false');
   }
 
   await openView(page, 'id-generator');
