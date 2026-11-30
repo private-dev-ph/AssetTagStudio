@@ -1,4 +1,38 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
+
+type HintSide = 'left' | 'right' | 'vertical';
+
+async function hintGeometry(trigger: Locator, panel: Locator) {
+  const panelId = await panel.getAttribute('id');
+  return trigger.evaluate((anchor, id) => {
+    const popup = document.getElementById(id)!;
+    const a = anchor.getBoundingClientRect();
+    const p = popup.getBoundingClientRect();
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = document.documentElement.clientHeight;
+    const side: HintSide = p.left >= a.right ? 'right' : p.right <= a.left ? 'left' : 'vertical';
+    const overlap = Math.max(0, Math.min(a.bottom, p.bottom) - Math.max(a.top, p.top));
+    const gap = side === 'right' ? p.left - a.right : side === 'left' ? a.left - p.right : Math.min(Math.abs(p.top - a.bottom), Math.abs(a.top - p.bottom));
+    return {
+      side, gap, overlap,
+      left: p.left, right: p.right, top: p.top, bottom: p.bottom,
+      anchor: { centerY: a.top + a.height / 2 },
+      viewport: { width: viewportWidth, height: viewportHeight },
+    };
+  }, panelId!);
+}
+
+function expectHorizontalPlacement(geometry: Awaited<ReturnType<typeof hintGeometry>>, side: Exclude<HintSide, 'vertical'>) {
+  expect(geometry.side).toBe(side);
+  expect(['left', 'right']).toContain(geometry.side);
+  expect(geometry.gap).toBeGreaterThanOrEqual(7);
+  expect(geometry.gap).toBeLessThanOrEqual(9);
+  expect(geometry.overlap).toBeGreaterThan(0);
+  expect(geometry.left).toBeGreaterThanOrEqual(0);
+  expect(geometry.right).toBeLessThanOrEqual(geometry.viewport.width);
+  expect(geometry.top).toBeGreaterThanOrEqual(0);
+  expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewport.height);
+}
 
 test('page help previews on focus and hover, pins on click, and dismisses on Escape or outside click', async ({ page }) => {
   await page.goto('/#/asset-labels');
@@ -29,23 +63,18 @@ test('page help previews on focus and hover, pins on click, and dismisses on Esc
   await expect(panel).toHaveAttribute('aria-hidden', 'true');
 });
 
-test('page and contextual overlays fit the viewport, cross the pointer gap, and do not move layout', async ({ page }) => {
+test('page and contextual hints choose a readable side with a gap and vertical overlap', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1280, height: 800 }]) {
     await page.setViewportSize(viewport);
     await page.goto('/#/asset-labels');
     const heading = page.getByRole('button', { name: 'Help for Asset labels', exact: true });
     const headingPanel = page.locator(`[id="${await heading.getAttribute('aria-controls')}"]`);
     const before = await page.locator('.workspace').boundingBox();
-    await heading.click();
+    await heading.focus();
     await expect(headingPanel).toBeVisible();
-    const geometry = await headingPanel.evaluate(element => {
-      const rect = element.getBoundingClientRect();
-      return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, height: rect.height };
-    });
-    expect(geometry.left).toBeGreaterThanOrEqual(0);
-    expect(geometry.top).toBeGreaterThanOrEqual(0);
-    expect(geometry.right).toBeLessThanOrEqual(viewport.width);
-    expect(geometry.bottom).toBeLessThanOrEqual(viewport.height);
+    const pageGeometry = await hintGeometry(heading, headingPanel);
+    expectHorizontalPlacement(pageGeometry, viewport.width < 1100 ? 'left' : 'right');
     const during = await page.locator('.workspace').boundingBox();
     expect(during?.height).toBe(before?.height);
     await page.keyboard.press('Escape');
@@ -57,14 +86,40 @@ test('page and contextual overlays fit the viewport, cross the pointer gap, and 
     await expect(contextual).toHaveAttribute('aria-expanded', 'true');
     const triggerBox = (await contextual.boundingBox())!;
     await page.mouse.move(triggerBox.x + triggerBox.width / 2, triggerBox.y + triggerBox.height / 2);
+    const contextualGeometry = await hintGeometry(contextual, contextualPanel);
+    expectHorizontalPlacement(contextualGeometry, 'right');
     const panelBox = (await contextualPanel.boundingBox())!;
-    await page.mouse.move(panelBox.x + Math.min(10, panelBox.width / 2), panelBox.y + 10, { steps: 6 });
+    const panelTargetX = contextualGeometry.side === 'left' ? panelBox.x + panelBox.width - 8 : panelBox.x + 8;
+    const panelTargetY = Math.max(panelBox.y + 8, Math.min(contextualGeometry.anchor.centerY, panelBox.y + panelBox.height - 8));
+    await page.mouse.move(panelTargetX, panelTargetY, { steps: 8 });
     await expect(contextual).toHaveAttribute('aria-expanded', 'true');
     await contextual.click();
     await expect(contextual).toHaveAttribute('aria-expanded', 'true');
     await page.locator('h1').click({ position: { x: 2, y: 2 } });
     await expect(contextual).toHaveAttribute('aria-expanded', 'false');
   }
+});
+
+test('pinned page hints reposition through resize and scroll, then close when their anchor leaves view', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 812 });
+  await page.goto('/#/asset-labels');
+  await page.getByRole('button', { name: 'Try sample data', exact: true }).click();
+  const trigger = page.getByRole('button', { name: 'Help for Asset labels', exact: true });
+  const panel = page.locator(`[id="${await trigger.getAttribute('aria-controls')}"]`);
+  await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 812 });
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  expectHorizontalPlacement(await hintGeometry(trigger, panel), 'left');
+
+  await page.evaluate(() => window.scrollBy(0, 24));
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  expectHorizontalPlacement(await hintGeometry(trigger, panel), 'left');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toHaveAttribute('aria-hidden', 'true');
 });
 
 test('touch taps open and dismiss the page help without hover', async ({ browser }) => {

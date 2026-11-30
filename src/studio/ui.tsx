@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent as ReactFocusEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent as ReactFocusEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Dataset } from '../types';
 import { FavoriteButton } from './favorites';
@@ -12,7 +12,6 @@ function HelpIcon() {
 
 function useHintDisclosure() {
   const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState<CSSProperties>({ top: 8, left: 8 });
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -101,19 +100,36 @@ function useHintDisclosure() {
       const popup = panel.current;
       if (!trigger || !popup) return;
       const anchor = trigger.getBoundingClientRect();
-      const anchorVisible = anchor.bottom > 0 && anchor.top < window.innerHeight && anchor.right > 0 && anchor.left < window.innerWidth;
+      const viewport = document.documentElement;
+      const anchorVisible = anchor.bottom > 0 && anchor.top < viewport.clientHeight && anchor.right > 0 && anchor.left < viewport.clientWidth;
       if (!anchorVisible && pinned.current) {
         dismiss();
         return;
       }
-      const width = Math.min(360, Math.max(0, window.innerWidth - 24));
-      const height = Math.min(popup.scrollHeight, Math.max(0, window.innerHeight - 24));
-      const left = Math.min(Math.max(12, anchor.left + anchor.width / 2 - width / 2), window.innerWidth - width - 12);
-      const below = window.innerHeight - anchor.bottom - 12;
-      const top = below >= Math.min(height, 160) || below >= anchor.top
-        ? Math.min(anchor.bottom + 8, window.innerHeight - height - 12)
-        : Math.max(12, anchor.top - height - 8);
-      setPosition({ top, left, width });
+      const gutter = 12;
+      const gap = 8;
+      const preferredWidth = Math.min(360, Math.max(0, viewport.clientWidth - 2 * gutter));
+      const rightRoom = viewport.clientWidth - gutter - anchor.right - gap;
+      const leftRoom = anchor.left - gap - gutter;
+      const placeRight = rightRoom >= preferredWidth || rightRoom >= leftRoom;
+      const sideRoom = placeRight ? rightRoom : leftRoom;
+      // A wide trigger can leave too little room on either side for a readable line.
+      const beside = sideRoom >= 112;
+      const width = beside ? Math.min(preferredWidth, sideRoom) : preferredWidth;
+      const above = anchor.top - gutter - gap;
+      const below = viewport.clientHeight - anchor.bottom - gutter - gap;
+      // Measure after setting the width because narrower text wraps onto more lines.
+      popup.style.width = `${width}px`;
+      popup.style.maxHeight = beside ? '' : `${Math.max(0, above, below)}px`;
+      const height = popup.offsetHeight;
+      let left = placeRight ? anchor.right + gap : anchor.left - gap - width;
+      let top = anchor.top + (anchor.height - height) / 2;
+      if (!beside) {
+        left = anchor.left + (anchor.width - width) / 2;
+        top = above >= height || above > below ? anchor.top - gap - height : anchor.bottom + gap;
+      }
+      popup.style.left = `${Math.max(gutter, Math.min(left, viewport.clientWidth - gutter - width))}px`;
+      popup.style.top = `${Math.max(gutter, Math.min(top, viewport.clientHeight - gutter - height))}px`;
     };
     place();
     window.addEventListener('resize', place);
@@ -154,7 +170,7 @@ function useHintDisclosure() {
     };
   }, [open]);
 
-  return { open, id, buttonId, button, panel, position, preview, continuePointer, leave, focusEnter, focusLeave, togglePin, dismiss };
+  return { open, id, buttonId, button, panel, preview, continuePointer, leave, focusEnter, focusLeave, togglePin, dismiss };
 }
 
 type HintState = ReturnType<typeof useHintDisclosure>;
@@ -175,7 +191,7 @@ function HintPanel({ hint, children }: {
   hint: HintState;
   children: ReactNode;
 }) {
-  const { id, open, panel: panelRef, position } = hint;
+  const { id, open, panel: panelRef } = hint;
   return createPortal(<div
     ref={panelRef}
     className={`hint-panel${open ? ' is-open' : ''}`}
@@ -184,7 +200,6 @@ function HintPanel({ hint, children }: {
     aria-labelledby={`${id}-trigger`}
     aria-hidden={!open}
     inert={!open}
-    style={position}
     onPointerEnter={hint.continuePointer}
     onPointerLeave={() => hint.leave('pointer')}
     onFocusCapture={hint.focusEnter}
