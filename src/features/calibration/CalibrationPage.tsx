@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { StudioPageProps } from '../../studio/contracts';
-import { ToolFrame } from '../../studio/ui';
+import { HelpDetails, ToolFrame } from '../../studio/ui';
 import { downloadFile } from '../../core/download';
 import { generateCalibrationPdf } from './calibrationPdf';
 import { clearPrinterProfiles, exportPrinterProfile, importPrinterProfile, listPrinterProfiles, putPrinterProfile, readActivePrinterId, readPrinterProfileFile, removePrinterProfile, setActivePrinterId, type PrinterProfile } from './profiles';
@@ -92,7 +92,7 @@ export function CalibrationPage({ page, onPageChange, busy }: StudioPageProps) {
     finally { setWorking(false); }
   };
   const active = profiles.find(item => item.id === activeId);
-  return <ToolFrame title="Printer calibration" description="Measure alignment once, then save offsets for each printer. Imported asset rows are never stored in profiles.">
+  return <ToolFrame title="Printer calibration" description="Measure alignment and save printer offsets.">
     <div className="tool-grid">
       <section className="tool-card"><h2>Measure printer alignment</h2><p>Print at 100% / Actual Size. Measure the displacement, then enter the correction in millimeters.</p>
         <div className="tool-row"><label className="tool-control">Horizontal correction (mm)<input type="number" step="0.1" value={page.offsetXMm ?? 0} disabled={disabled} onChange={e => onPageChange({ ...page, offsetXMm: Number(e.target.value) })}/></label><label className="tool-control">Vertical correction (mm)<input type="number" step="0.1" value={page.offsetYMm ?? 0} disabled={disabled} onChange={e => onPageChange({ ...page, offsetYMm: Number(e.target.value) })}/></label></div>
@@ -103,5 +103,6 @@ export function CalibrationPage({ page, onPageChange, busy }: StudioPageProps) {
         <div className="tool-row"><button className="secondary-button" disabled={disabled || !active} onClick={() => active && downloadFile(exportPrinterProfile(active), 'application/json', `${active.name.replace(/[^a-z0-9_-]+/gi, '-')}.printer.json`)}>Export profile</button><label className="secondary-button">Import profile<input type="file" accept="application/json,.json" disabled={disabled} hidden onChange={e => { const input = e.currentTarget; const file = input.files?.[0]; input.value = ''; void importFile(file); }}/></label><button className="secondary-button" disabled={disabled || !active} onClick={() => void remove()}>Delete profile</button></div>
       </section>
     </div>{error && <p role="alert" className="tool-error">{error}</p>}{(profileLoadFailed || /corrupt/i.test(error)) && <button className="secondary-button" disabled={disabled} onClick={() => void recoverProfiles()}>Clear printer library and recover</button>}
+    <HelpDetails label="Printer profile details">Profiles store only printer offsets. Imported asset rows are never stored in profiles.</HelpDetails>
   </ToolFrame>;
 }

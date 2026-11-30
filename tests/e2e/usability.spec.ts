@@ -94,10 +94,13 @@ test('all tool tables keep headers horizontal at desktop and mobile widths', asy
 test('footer explains local storage and links the project with themed scrollbars', async ({ page, request }) => {
   await page.goto('/');
   const footer = page.locator('footer');
-  await expect(footer).toContainText('never uploads or collects');
-  await expect(footer).toContainText('stored only on this device');
-  await expect(footer.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/private-dev-ph');
-  await expect(footer.getByRole('link', { name: 'Portfolio', exact: true })).toHaveAttribute('href', 'https://zachcodes.dev');
+  await expect(footer.locator(':scope > p')).toHaveText([
+    'Your data stays on your device. We do not store or collect any data :)',
+    'AssetTag Studio',
+  ]);
+  await expect(footer.locator('nav a')).toHaveText(['GitHub Repo', 'zachcodes.dev', 'Apache License 2.0']);
+  await expect(footer.getByRole('link', { name: 'GitHub Repo', exact: true })).toHaveAttribute('href', 'https://github.com/private-dev-ph/AssetTagStudio');
+  await expect(footer.getByRole('link', { name: 'zachcodes.dev', exact: true })).toHaveAttribute('href', 'https://zachcodes.dev');
   await expect(footer.getByRole('link', { name: 'Apache License 2.0' })).toHaveAttribute('href', '/LICENSE.txt');
   expect(await (await request.get('/LICENSE.txt')).text()).toContain('Apache License');
   const scrollbar = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollbarColor);
@@ -109,6 +112,77 @@ test('footer explains local storage and links the project with themed scrollbars
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.emulateMedia({ forcedColors: 'active' });
   expect(await scrollbar()).toBe('auto');
+});
+
+test('desktop tool navigation exposes 13 labelled icon links and view-specific help', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openView(page, 'asset-labels');
+  const nav = page.locator('nav[aria-label="Studio tools"]');
+  const links = nav.getByRole('link');
+  await expect(links).toHaveCount(13);
+  for (const link of await links.all()) {
+    expect((await link.innerText()).trim()).not.toBe('');
+    await expect(link.locator('svg')).toHaveCount(1);
+    await link.click();
+    await expect(link).toHaveAttribute('aria-current', 'page');
+    const title = await page.getByRole('heading', { level: 1 }).innerText();
+    const pageHelp = page.getByRole('button', { name: `Help for ${title}`, exact: true });
+    await pageHelp.focus();
+    await page.keyboard.press('Space');
+    await expect(pageHelp).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Space');
+    await expect(pageHelp).toHaveAttribute('aria-expanded', 'false');
+  }
+
+  await openView(page, 'id-generator');
+  const help = page.getByRole('button', { name: 'Help for Asset ID Generator', exact: true });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const activeIcon = nav.locator('a[aria-current="page"] svg');
+  await expect.poll(() => activeIcon.evaluate(element => getComputedStyle(element).animationName)).toBe('tool-settle');
+  expect((await help.evaluate(element => getComputedStyle(element).transitionDuration)).split(',').some(value => Number.parseFloat(value) > 0)).toBe(true);
+  await expect(help).toHaveAttribute('aria-expanded', 'false');
+  const panelId = await help.getAttribute('aria-controls');
+  expect(panelId).toBeTruthy();
+  const panel = page.locator(`[id="${panelId}"]`);
+  await expect(panel).toBeHidden();
+  await help.click();
+  await expect(help).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText(/identifiers?/i);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => activeIcon.evaluate(element => getComputedStyle(element).animationName)).toBe('none');
+  expect(await help.evaluate(element => getComputedStyle(element).transitionDuration)).toBe('0s');
+});
+
+test('mobile tool picker closes after route selection and remains usable by keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openView(page, 'asset-labels');
+  const nav = page.locator('nav[aria-label="Studio tools"]');
+  const toggle = nav.getByRole('button', { name: 'Choose a tool', exact: true });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await nav.getByRole('link', { name: 'Cable labels', exact: true }).click();
+  await expect(page).toHaveURL(/#\/cable-labels$/);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(nav.locator('a[href="#/cable-labels"]')).toHaveAttribute('aria-current', 'page');
+
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const serialLink = nav.getByRole('link', { name: 'Serial tools', exact: true });
+  await serialLink.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#\/serial-tools$/);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(nav.locator('a[href="#/serial-tools"]')).toHaveAttribute('aria-current', 'page');
+
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await nav.getByRole('link', { name: 'Asset labels', exact: true }).click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(nav.locator('a[href="#/asset-labels"]')).toHaveAttribute('aria-current', 'page');
 });
 
 test('ID guidance explains protected populated cells and the blank fixture generates three IDs', async ({ page, request }) => {

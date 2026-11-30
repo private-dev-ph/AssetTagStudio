@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { Dataset } from '../../types';
 import { readValue } from '../../core/dataset';
 import type { StudioPageProps } from '../contracts';
-import { ColumnSelect, NoDataset, ToolFrame } from '../ui';
+import { ColumnSelect, HelpDetails, NoDataset, ToolFrame } from '../ui';
 import { auditDataset, previewHealthFix, type HealthFix, type HealthPreview } from '../../features/data-health/logic';
 import { applyIdsToColumn, previewIds, type IdGeneratorOptions, type IdPreviewRow } from '../../features/id-generator/logic';
 import { applySerialPreview, PreviewGeneration, previewSerials, type SerialOptions, type SerialPreviewRow } from '../../features/serial-tools/logic';
@@ -21,7 +21,7 @@ export function DataToolsPage(props: DataToolsPageProps) {
 }
 
 function viewTitle(view: DataToolsPageProps['view']) { return view === 'data-health' ? 'Data Health' : view === 'id-generator' ? 'Asset ID Generator' : 'Serial Tools'; }
-function viewDescription(view: DataToolsPageProps['view']) { return view === 'data-health' ? 'Review data quality and preview reversible cleanup before it reaches labels.' : view === 'id-generator' ? 'Create consistent identifiers for selected rows and check collisions before applying.' : 'Normalize and validate serial values with a before and after preview.'; }
+function viewDescription(view: DataToolsPageProps['view']) { return view === 'data-health' ? 'Review data quality and preview cleanup.' : view === 'id-generator' ? 'Generate identifiers for selected rows.' : 'Normalize or validate serial values.'; }
 function useFreshPreview<T>(dataset: Dataset) {
   const [entry, setEntry] = useState<{ source: Dataset; value: T } | null>(null);
   useEffect(() => { setEntry(null); }, [dataset]);
@@ -47,7 +47,7 @@ function HealthPage(props: DataToolsPageProps & { dataset: Dataset }) {
     try { props.onCommitDataset(preview.dataset, preview.description, preview.columnMap); setPreview(null); setError(''); }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not apply this data fix.'); }
   };
-  return <ToolFrame title="Data Health" description="Review data quality and preview reversible cleanup before it reaches labels.">
+  return <ToolFrame title="Data Health" description="Review data quality and preview cleanup.">
     <div className="tool-grid"><section className="tool-card"><h2>{dataset.records.length} records · {dataset.columns.length} columns</h2><div className="tool-row">
       <ColumnSelect label="Identifier column" dataset={dataset} value={id} onChange={setId} optional />
       <ColumnSelect label="Serial column" dataset={dataset} value={serial} onChange={setSerial} optional />
@@ -106,7 +106,7 @@ function IdPage(props: DataToolsPageProps & { dataset: Dataset }) {
       setPreview(null);
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not apply generated IDs.'); }
   };
-  return <ToolFrame title="Asset ID Generator" description="Create consistent identifiers for selected rows and check collisions before applying.">
+  return <ToolFrame title="Asset ID Generator" description="Generate identifiers for selected rows.">
     <section className="tool-card"><h2>Pattern</h2><div className="tool-grid">
       <ColumnSelect label="Identifier column" dataset={dataset} value={options.column} onChange={value => update('column', value)} />
       <label className="tool-control">Pattern<input value={options.pattern} maxLength={500} onChange={event => update('pattern', event.target.value)} /><small>Tokens: {'{sequence}'}, {'{year}'}, {'{date}'}, or {'{Column Name}'}.</small></label>
@@ -180,7 +180,7 @@ function SerialPage(props: DataToolsPageProps & { dataset: Dataset }) {
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not apply serial changes.'); }
   };
   const drops = preview?.filter(row => row.drop).length ?? 0;
-  return <ToolFrame title="Serial Tools" description="Normalize and validate serial values with a before and after preview.">
+  return <ToolFrame title="Serial Tools" description="Normalize, extract, or validate serial values.">
     <section className="tool-card"><div className="tool-grid"><ColumnSelect label="Serial column" dataset={dataset} value={options.column} onChange={value => update('column', value)} />
       <label className="tool-control">Action<select value={options.mode} onChange={event => update('mode', event.target.value as SerialOptions['mode'])}><option value="normalize">Normalize</option><option value="extract">Extract serial from text</option><option value="validate">Validate only</option><option value="deduplicate">Deduplicate</option></select></label>
       <label className="tool-control">Casing<select value={options.casing} onChange={event => update('casing', event.target.value as SerialOptions['casing'])}><option value="upper">Uppercase</option><option value="lower">Lowercase</option><option value="preserve">Preserve</option></select></label>
@@ -193,7 +193,7 @@ function SerialPage(props: DataToolsPageProps & { dataset: Dataset }) {
     <BatchControls disabled={props.busy} selectedCount={selectedCount} start={batchStart} count={batchCount} maxCount={2_000} onChange={updateBatch} />
     <button className="primary-button" disabled={props.busy || pending || !options.column || selectedCount === 0 || batchStart > selectedCount} onClick={run}>{pending ? 'Checking serials…' : 'Preview serials'}</button><ErrorText message={error} />
       {preview && <div className="tool-preview"><p>{preview.length} row(s) · {preview.filter(row => row.status === 'invalid').length} invalid · {preview.filter(row => row.status === 'duplicate').length} duplicates{drops ? ` · ${drops} row(s) will be removed` : ''}</p><p>Previewing {preview.length} of {selectedCount} selected row(s), starting at selected row {batchStart}.</p><div className="tool-table"><table><thead><tr><th scope="col">Row</th><th scope="col">Original</th><th scope="col">Result</th><th scope="col">Status</th></tr></thead><tbody>{preview.slice(0, 200).map(row => <tr key={row.rowId}><td>{row.rowId}</td><td>{row.before || '—'}</td><td>{row.after || '—'}</td><td>{row.message ?? row.status}</td></tr>)}</tbody></table></div>{options.mode !== 'validate' && <><p>Apply affects only the {preview.length} rows in this preview.</p><button className="primary-button" disabled={props.busy || preview.some(row => row.status === 'invalid')} onClick={apply}>{drops ? `Apply and remove ${drops} duplicates` : 'Apply serial changes'}</button></>}{drops > 0 && <p>For each repeated normalized serial, the first dataset row is retained. Review the preview before applying.</p>}</div>}
-    <p>Custom patterns are length limited and reject known high-risk constructs before validation.</p></section>
+    <HelpDetails label="Custom validation patterns">Patterns are length limited and reject known high-risk constructs.</HelpDetails></section>
   </ToolFrame>;
 }
 

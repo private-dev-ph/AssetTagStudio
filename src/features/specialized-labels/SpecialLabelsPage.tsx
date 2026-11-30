@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { LabelField, LabelTemplate } from '../../types';
 import { DEFAULT_TEMPLATE } from '../../types';
 import type { StudioPageProps } from '../../studio/contracts';
-import { ColumnSelect, NoDataset, ToolFrame } from '../../studio/ui';
+import { ColumnSelect, HelpDetails, NoDataset, ToolFrame } from '../../studio/ui';
 import { renderLabel, validateTemplate } from '../labels/renderer';
 
 type Props = StudioPageProps & { mode: 'cable' | 'location' | 'code' };
@@ -96,13 +96,14 @@ export function SpecialLabelsPage(props: Props) {
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not create this print job.'); }
   };
   const choose = (key: string, label: string, optional = false) => <ColumnSelect key={key} label={label} dataset={dataset!} value={columns[key] ?? ''} optional={optional} disabled={busy} onChange={value => setColumns(old => ({ ...old, [key]: value }))}/>;
-  if (!dataset) return <ToolFrame title={mode === 'cable' ? 'Cable labels' : mode === 'location' ? 'Location labels' : 'QR and barcode labels'} description="Create batch labels from the imported dataset."><NoDataset onImport={() => onNavigate('asset-labels')}/></ToolFrame>;
-  const description = mode === 'cable' ? 'Format cable endpoints and ports on narrow mirrored wrap labels.' : mode === 'location' ? 'Print high contrast labels from mapped location hierarchy fields.' : 'Prepare text-only, QR, or Code 128 labels from a selected column.';
+  if (!dataset) return <ToolFrame title={mode === 'cable' ? 'Cable labels' : mode === 'location' ? 'Location labels' : 'QR and barcode labels'} description="Create labels from your dataset."><NoDataset onImport={() => onNavigate('asset-labels')}/></ToolFrame>;
+  const description = mode === 'cable' ? 'Create cable wrap labels.' : mode === 'location' ? 'Create labels from location fields.' : 'Create QR, barcode, or text labels.';
   return <ToolFrame title={mode === 'cable' ? 'Cable labels' : mode === 'location' ? 'Location labels' : 'QR and barcode labels'} description={description}>
     <section className="tool-card"><div className="tool-row"><strong>{selectedRecords.length} selected labels</strong><span>{mode === 'cable' ? 'The mirrored pair is one physical label.' : 'Choose rows in Asset Labels to preview or export.'}</span></div><div className="tool-row">
       {mode === 'cable' ? <>{choose('source', 'Source endpoint')}{choose('port', 'Port', true)}{choose('target', 'Target endpoint')}</> : mode === 'location' ? <>{choose('site', 'Site / warehouse')}{choose('building', 'Building', true)}{choose('floor', 'Floor', true)}{choose('room', 'Room', true)}{choose('rack', 'Rack', true)}{choose('shelf', 'Shelf', true)}{choose('bin', 'Bin', true)}</> : choose('value', 'Code value')}
     </div><div className="tool-row"><label className="tool-control">Label width (mm)<input type="number" min="10" max="200" step="1" value={widthInput} disabled={busy} onChange={e => setWidthInput(e.target.value)}/></label><label className="tool-control">Label height (mm)<input type="number" min="10" max="200" step="1" value={heightInput} disabled={busy} onChange={e => setHeightInput(e.target.value)}/></label><label className="tool-control"><input type="checkbox" checked={useCode} disabled={busy} onChange={e => setUseCode(e.target.checked)}/> Add QR / barcode</label>{useCode && <label className="tool-control">Code type<select disabled={busy || mode === 'location'} value={mode === 'location' ? 'qr' : codeKind} onChange={e => setCodeKind(e.target.value as 'qr' | 'code128')}><option value="qr">QR Code</option><option value="code128">Code 128</option></select></label>}{mode === 'cable' && <label className="tool-control"><input type="checkbox" checked={mirrored} disabled={busy} onChange={e => setMirrored(e.target.checked)}/> Mirror for cable wrap</label>}<button className="secondary-button" disabled={busy || !selectedRecords.length} onClick={apply}>Apply layout to workspace</button><button className="primary-button" disabled={busy || !templateReady || !selectedRecords.length} onClick={() => void print()}>Create PDF</button></div></section>
     <section className="tool-card"><h2>Label preview</h2><p>Previewing up to 36 selected labels.{mode === 'cable' && mirrored ? ' Each wrap repeats the endpoints on opposite-facing panels.' : ''}</p>{previewError && <p role="alert" className="tool-error">{previewError}</p>}<div className="special-label-previews">{previews.map(item => <figure key={item.id}><img src={item.src} alt={`Label preview for ${item.id}`}/><figcaption>{item.id}</figcaption></figure>)}{!previews.length && !previewError && <p>Select rows to preview their labels.</p>}</div></section>
     {notice && <p role="status" className="tool-note">{notice}</p>}{error && <p role="alert" className="tool-error">{error}</p>}
+    {mode === 'location' && <HelpDetails label="Location label details">Map the hierarchy levels present in your data. QR codes use the mapped location path.</HelpDetails>}
   </ToolFrame>;
 }

@@ -1,5 +1,11 @@
 # Expansion handoff
 
+## November 30 interface update
+
+The navigation and help changes started at `63a1849` on `refine-tool-navigation`. The local Vite instance runs at http://127.0.0.1:5175/. The desktop rail and mobile picker share all 13 routes, labels and custom icons. Page Help and contextual disclosures hold optional guidance. Controls and links use short transitions that respect reduced motion. The footer displays one privacy sentence, the project name and the three links on separate rows. Browser-local settings and temporary inventory are documented in Asset labels Help.
+
+Verification on the local UI branch passed 181 unit tests, 40 Edge browser tests, type checking, lint and the production build. A separate keyboard walkthrough caught a missing title and Help button on the empty QR payload builder. The final build passed three focused browser tests, including keyboard activation of Help on every route. Small-phone, landscape, tablet and desktop layouts fit the viewport in local Edge. The CSS honours reduced motion. The development license route serves the fixed project LICENSE file and external footer destinations require a click. No dependencies or persistence formats changed. The production bundle retains the existing Vite chunk-size warning. The local production preview uses port 4173.
+
 Updated 2026-10-05. Read this file, expansion-progress.md and expansion-architecture.md before resuming.
 
 ## Repository state

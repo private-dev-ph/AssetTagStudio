@@ -10,7 +10,9 @@ import { UndoHistory } from './core/dataset';
 import { downloadFile } from './core/download';
 import { createPrintJob, type PrintJob } from './core/printJob';
 import type { StudioPageProps, StudioView } from './studio/contracts';
-import { NAVIGATION, checkTemplateMapping, estimateSnapshot, transformedWorkspace, viewFromHash, type WorkspaceSnapshot } from './studio/workspace';
+import { checkTemplateMapping, estimateSnapshot, transformedWorkspace, viewFromHash, type WorkspaceSnapshot } from './studio/workspace';
+import { PageHeading } from './studio/ui';
+import { ToolNavigation } from './studio/ToolNavigation';
 import { PayloadPage } from './studio/pages/PayloadPage';
 import { TemplatesPage } from './studio/pages/TemplatesPage';
 import { InspectorPage } from './studio/pages/InspectorPage';
@@ -19,6 +21,7 @@ import { SpecialLabelsPage } from './features/specialized-labels/SpecialLabelsPa
 import { CalibrationPage } from './features/calibration/CalibrationPage';
 import { ExportToolsPage } from './features/manifest/ExportToolsPage';
 import './styles.css';
+import './studio/navigation.css';
 
 const PAGE_PRESETS: Record<string, [number, number]> = { A4: [210, 297], A5: [148, 210], Letter: [215.9, 279.4] };
 const PAGE_FIELDS: { key: keyof PageSettings; label: string }[] = [
@@ -56,6 +59,7 @@ function App() {
   const [exportError, setExportError] = useState('');
   const [exportController, setExportController] = useState<AbortController | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const workspace = useRef<HTMLElement>(null);
   const previewVersion = useRef(0);
   const sheetVersion = useRef(0);
   const importVersion = useRef(0);
@@ -301,29 +305,40 @@ function App() {
     onNavigate: navigate, onUndo: undo, canUndo, onExportJob: exportPdf, onPrintJobCompleted: setLastJob };
 
   return <div className="app-shell">
+    <button type="button" className="skip-tools" onClick={() => workspace.current?.focus()}>Skip to workspace</button>
     <header className="topbar">
       <a className="brand" href="#top" aria-label="AssetTag Studio home"><span className="brand-mark" aria-hidden="true" /><span>AssetTag <b>Studio</b></span></a>
       <div className="topbar-actions">
-        {dataset && <span className="privacy-note"><span className="status-dot" /> Files stay on this device</span>}
-        <button className="icon-button" aria-label={`Switch to ${preferences.theme === 'light' ? 'dark' : 'light'} theme`} onClick={() => setPreferences((value) => ({ ...value, theme: value.theme === 'light' ? 'dark' : 'light' }))}>{preferences.theme === 'light' ? '◐' : '☼'}</button>
+        <button className="icon-button" aria-label={`Switch to ${preferences.theme === 'light' ? 'dark' : 'light'} theme`} onClick={() => setPreferences((value) => ({ ...value, theme: value.theme === 'light' ? 'dark' : 'light' }))}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            {preferences.theme === 'light' ? <path d="M20.5 14a8.6 8.6 0 0 1-10.6-10.6A8.8 8.8 0 1 0 20.5 14Z"/> : <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>}
+          </svg>
+        </button>
         <a className="quiet-link" href="/examples/asset-template.csv" download>Get CSV template</a>
       </div>
     </header>
 
-    <main className="workspace" id="top">
-      <nav className="studio-navigation" aria-label="Studio tools">{NAVIGATION.map(group => <div className="nav-group" key={group.group}><span>{group.group}</span><div>{group.items.map(item => <a key={item.view} href={`#/${item.view}`} aria-current={view === item.view ? 'page' : undefined}>{item.title}</a>)}</div></div>)}</nav>
+    <div className="studio-layout" id="top">
+      <ToolNavigation view={view} />
+      <main className="workspace" ref={workspace} tabIndex={-1}>
       {dataset && <div className="workspace-status"><span>{dataset.records.length.toLocaleString()} rows · selection {selected.size.toLocaleString()} · {templateName}</span><button className="secondary-button small-button" onClick={undo} disabled={!canUndo || studioProps.busy}>Undo {history.current.description}</button></div>}
       {view !== 'asset-labels' && error && <p role="alert" className="alert error-alert">{error}</p>}
       {progress !== null && view !== 'asset-labels' && <div className="alert info-alert" role="status">Preparing PDF {progress}% <button className="secondary-button" onClick={() => exportController?.abort()}>Cancel export</button></div>}
       {exportError && view !== 'asset-labels' && <p role="alert" className="alert error-alert">{exportError}</p>}
       {view === 'templates' ? <TemplatesPage {...studioProps} /> : view === 'code-inspector' ? <InspectorPage {...studioProps} /> : view === 'payload-builder' ? <PayloadPage {...studioProps} /> : view === 'data-health' || view === 'id-generator' || view === 'serial-tools' ? <DataToolsPage {...studioProps} view={view} /> : view === 'calibration' ? <CalibrationPage {...studioProps} /> : view === 'manifest' || view === 'fieldlens' ? <ExportToolsPage key={view} {...studioProps} mode={view} /> : view === 'cable-labels' || view === 'location-labels' || view === 'codes' ? <SpecialLabelsPage key={view} {...studioProps} mode={view === 'codes' ? 'code' : view === 'cable-labels' ? 'cable' : 'location'} /> : <>
-      <section className="intro-row"><div><div className="eyebrow">LOCAL-FIRST LABEL WORKSPACE</div><h1>Turn your asset list into<br /><span>print-ready labels.</span></h1><p>Choose your data, make a label, then export a sheet you can print at actual size.</p></div><div className="step-track" aria-label="Workflow"><span className={dataset ? 'done' : 'active'}><i>1</i> Data</span><b /><span className={dataset ? 'active' : ''}><i>2</i> Design</span><b /><span><i>3</i> Export</span></div></section>
+      <PageHeading title="Asset labels">
+        <p>Import a spreadsheet, choose the rows to label, then export a printable PDF.</p>
+        <p>Reloading clears imported rows. Preferences, saved templates and printer profiles stay in this browser.</p>
+      </PageHeading>
 
       {!dataset ? <section className={`welcome-card ${dragging ? 'dragging' : ''}`} onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
         <input ref={fileInput} className="visually-hidden" type="file" accept=".csv,.xlsx,.xls" aria-label="Choose a CSV or Excel file" onChange={onFileChange} />
-        <div className="drop-icon">↥</div><h2>{busy ? 'Opening your file…' : 'Start with your asset list'}</h2><p>Drop a CSV or Excel workbook here, or choose a file from your device.</p>
+        <div className="import-art" aria-hidden="true"><svg width="144" height="84" viewBox="0 0 144 84" fill="none" strokeLinejoin="round">
+          <g transform="rotate(-10 72 42)"><rect x="15" y="13" width="98" height="54" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/></g>
+          <g transform="rotate(5 72 42)"><rect x="32" y="19" width="98" height="54" rx="7" fill="var(--surface)" stroke="currentColor" strokeWidth="2"/><path d="M42 29h17v17H42zM46 33h9v9h-9zM42 52h6v8h-6zM52 51h7v4h-7zM54 58h5v4h-5z" fill="currentColor" fillRule="evenodd"/><path d="M69 33h45M69 40h28" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round"/><path d="M70 52v10m4-10v10m5-10v10m3-10v10m6-10v10m3-10v10m4-10v10m6-10v10m3-10v10m5-10v10m4-10v10" stroke="currentColor" strokeWidth="2"/></g>
+        </svg></div><h2>{busy ? 'Opening your file…' : 'Start with your asset list'}</h2><p>Drop your spreadsheet here to make labels.</p>
         <div className="welcome-actions"><button className="primary-button" disabled={busy} onClick={() => fileInput.current?.click()}>Choose a file</button><button className="secondary-button" disabled={busy} onClick={() => void loadDemo()}>Try sample data</button></div>
-        <div className="file-hint">CSV, XLSX, or XLS · up to 10 MB · processed locally</div>
+        <div className="file-hint">CSV, XLSX or XLS · up to 10 MB</div>
         {sheets.length > 0 && <label className="inline-control landing-sheet">Worksheet<select aria-label="Worksheet" value={sheet} onChange={(event) => void chooseSheet(event.target.value)} disabled={busy || progress !== null}>{sheets.map((name) => <option key={name}>{name}</option>)}</select></label>}
         {error && <div className="alert error-alert" role="alert">{error}</div>}
       </section> : <>
@@ -332,7 +347,6 @@ function App() {
           {sheets.length > 0 && <label className="inline-control">Worksheet<select aria-label="Worksheet" value={sheet} onChange={(event) => void chooseSheet(event.target.value)} disabled={busy || progress !== null}>{sheets.map((name) => <option key={name}>{name}</option>)}</select></label>}
           <button className="text-button" disabled={busy || progress !== null} onClick={() => fileInput.current?.click()}>Replace file</button>
           <input ref={fileInput} className="visually-hidden" type="file" accept=".csv,.xlsx,.xls" aria-label="Choose a CSV or Excel file" onChange={onFileChange} />
-          <span className="local-chip">● Local only</span>
         </section>
         {busy && <div className="alert info-alert" role="status">Reading worksheet…</div>}
         {error && <div className="alert error-alert" role="alert">{error}</div>}
@@ -397,14 +411,14 @@ function App() {
         </div>
       </>}
       </>}
-    </main>
+      </main>
+    </div>
     <footer className="site-footer">
-      <p className="footer-privacy">Your asset data stays on your device. AssetTag Studio never uploads or collects it.</p>
-      <p>Records stay in memory while this page is open. Preferences, saved templates and printer profiles are stored only on this device.</p>
+      <p className="footer-privacy">Your data stays on your device. We do not store or collect any data :)</p>
+      <p className="footer-brand">AssetTag Studio</p>
       <nav aria-label="Project links">
-        <span>AssetTag Studio</span>
-        <a href="https://github.com/private-dev-ph" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://zachcodes.dev" target="_blank" rel="noopener noreferrer">Portfolio</a>
+        <a href="https://github.com/private-dev-ph/AssetTagStudio" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        <a href="https://zachcodes.dev" target="_blank" rel="noopener noreferrer">zachcodes.dev</a>
         <a href="/LICENSE.txt" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>
       </nav>
     </footer>
