@@ -4,7 +4,7 @@
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |
 |---|---|---|---|---|---|
-| Record every tool and matched desktop/mobile walkthroughs | record-feature-showcase | Ready to merge | scripts/showcase, scripts/record-showcase.mjs, docs/media, README and portfolio-showcase.json | e31524e → df9da90 | All 19 APNGs and both MP4s decoded. All 201 unit cases, 7 targeted browser cases, build and portfolio contract passed. Full browser suite in progress. |
+| Record every tool and matched desktop/mobile walkthroughs | record-feature-showcase | Complete | scripts/showcase, scripts/record-showcase.mjs, docs/media, README and portfolio-showcase.json | df9da90, b4b9bd8 | Merged locally at 9339d98. All 19 APNGs and both MP4s decoded. All 201 unit cases, build and portfolio contract passed. Production Edge passed 76/78 together and both remaining cases on an isolated rerun. |
 
 ## Coarse Matrix branding
 

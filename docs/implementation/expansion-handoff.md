@@ -2,11 +2,13 @@
 
 ## Feature showcase recordings
 
-The local `record-feature-showcase` branch started at `feature-expansion` commit `e31524e`. The recordings and capture tooling landed at `df9da90`. Local `main` is `83baf4d`. Older sections below describe checkpoints from before the local Git history cleanup.
+The local `record-feature-showcase` branch started at `feature-expansion` commit `e31524e`. Recordings and capture tooling landed at `df9da90`, followed by the README, portfolio and media tests at `b4b9bd8`. The branch merged into local `feature-expansion` without conflicts at `9339d98`, with the same tree as the tested feature tip. Local `main` is `83baf4d`. Older sections below describe checkpoints from before the local Git history cleanup.
 
 `docs/media/features/` contains 17 APNGs covering every navigation entry, printer profiles and both navigation layouts. `docs/media/walkthroughs/` contains the same eight-asset import, Code 128, A4 export and manifest workflow on desktop and emulated mobile. Both formats are available as APNG and MP4, with a still for each viewport. The README features these two walkthroughs, cable labels and Favorites. The portfolio manifest supplies its card, demo and carousel media. See [the capture instructions](../portfolio-integration.md) for inputs and reproduction commands.
 
-The recorder drove the local production build in Edge and checked the app’s results, including downloaded PDFs and data exports. Pillow decoded 344 frames across all 19 animations. FFmpeg decoded both H.264 files. `npm test` passed all 201 cases in 26 files. Type checks, lint, production build, seven targeted browser checks and the upstream portfolio schema and loader passed. Vite reported the existing main chunk size advisory. At this checkpoint the full browser regression run is in progress. Next action is to record its result and integrate the verified showcase into local `feature-expansion`.
+The recorder drove the local production build in Edge and checked the app’s results, including downloaded PDFs and data exports. Pillow decoded 344 frames across all 19 animations. FFmpeg decoded both H.264 files. `npm test` passed all 201 cases in 26 files. Type checks, lint, production build, seven targeted browser checks and the upstream portfolio schema and loader passed. Vite reported the existing main chunk size advisory. The complete two-worker browser suite passed 76 of 78 in one run. The keyboard file chooser timed out and a table-header style read returned an empty string. Both passed in a single-worker rerun against the same build.
+
+The showcase work is complete locally. Run `git rev-parse feature-expansion` for the tip including the verification record. The live portfolio reads the public default branch. Publication is a separate decision. When the per-tool documentation is written, use the route-named APNGs in `docs/media/features/`.
 
 ## Coarse Matrix branding
 
