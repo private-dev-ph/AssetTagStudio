@@ -24,6 +24,7 @@ import { SpecialLabelsPage } from './features/specialized-labels/SpecialLabelsPa
 import { CalibrationPage } from './features/calibration/CalibrationPage';
 import { ExportToolsPage } from './features/manifest/ExportToolsPage';
 import { FilePicker } from './studio/FilePicker';
+import { SiteFooter } from './studio/SiteFooter';
 import './styles.css';
 import './studio/navigation.css';
 import './studio/workspace-shell.css';
@@ -436,15 +437,7 @@ function App() {
       </div></FavoritesContext.Provider>
       </main>
     </div>
-    <footer className="site-footer">
-      <p className="footer-privacy"><span>Your data stays on your device.</span>{' '}<span>We do not store or collect any data :)</span></p>
-      <p className="footer-brand">AssetTag Studio</p>
-      <nav aria-label="Project links">
-        <a href="https://github.com/private-dev-ph/AssetTagStudio" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
-        <a href="https://zachcodes.dev" target="_blank" rel="noopener noreferrer">zachcodes.dev</a>
-        <a href="/LICENSE.txt" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>
-      </nav>
-    </footer>
+    <SiteFooter />
   </div>;
 }
 
