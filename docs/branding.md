@@ -7,7 +7,8 @@ The **Coarse Matrix** mark builds an A from three square finders, one at its tip
 | App header and README | [Tilted hang-tag with outlined lettering](../public/branding/assettag-logo-tag-horizontal.svg), 400 × 72. The header follows the theme selected in the app. |
 | Portfolio project tile | [Upright white A on teal](../public/branding/assettag-logo.png), 512 × 512. The image path and alt text are in `portfolio-showcase.json`. |
 | Shared page previews | [Social card](../public/branding/social-card.png), 1200 × 630. The card uses the hang-tag and the same outlined lettering. |
-| Browser tabs and bookmarks | [Adaptive favicon](../public/branding/favicon.svg), with a simplified pattern at 16px. The kit also supplies [16px](../public/branding/favicon-16.png) and [32px](../public/branding/favicon-32.png) PNGs, a [16/32/48px ICO](../public/favicon.ico) and a [180px Apple touch icon](../public/branding/apple-touch-icon.png). |
+| Browser tabs and bookmarks | The header’s tilted hang-tag, cropped to a square with a transparent background. The [adaptive SVG](../public/branding/favicon.svg) follows the browser’s color scheme. The [16px PNG](../public/branding/favicon-16.png), [32px PNG](../public/branding/favicon-32.png) and [16/32/48px ICO](../public/favicon.ico) use the teal version. |
+| Apple home screen | [180px Apple touch icon](../public/branding/apple-touch-icon.png) from the Coarse Matrix kit. |
 
 ## Editing the artwork
 
@@ -15,11 +16,11 @@ The three source vectors came from the Coarse Matrix kit. Edit the [upright mark
 
 The SVG mark uses teal `#147d78` on light backgrounds and mint `#70c4b5` on dark backgrounds. Use the [currentColor version](../public/branding/assettag-mark-currentcolor.svg) when embedding the mark inline, or choose a fixed [light](../public/branding/assettag-mark-light.svg) or [dark](../public/branding/assettag-mark-dark.svg) variant.
 
-On Windows, run the existing Playwright renderer to rebuild the header, themed marks, social card and portfolio tile.
+On Windows, run the Playwright renderer to rebuild the header, themed marks, tab icons, social card and portfolio tile.
 
 ```powershell
 $env:PLAYWRIGHT_CHANNEL = 'msedge'
 node scripts/render-branding.mjs
 ```
 
-The renderer also works with Playwright’s bundled Chromium when the environment variable is unset. It reads the tracked vectors locally. The favicon and touch-icon files ship directly from the kit.
+The renderer also works with Playwright’s bundled Chromium when the environment variable is unset. It reads the tracked vectors locally. When the tab design changes, update the favicon version in `index.html` so returning browsers request the new artwork.

@@ -61,24 +61,54 @@ const tagWordmark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 72
 <title id="title">AssetTag Studio</title><desc id="desc">The tilted Coarse Matrix hang tag followed by the outlined AssetTag Studio wordmark.</desc>
 <style>:root{--ink:#20313b;--muted:#536a70;color:#147d78}@media(prefers-color-scheme:dark){:root{--ink:#e5eceb;--muted:#a9bbb4;color:#70c4b5}}</style>
 ${tagBody}<g transform="translate(24 2)">${lettering}</g></svg>`;
+// A square crop keeps the eyelet and the matrix imprint visible at tab sizes.
+const favicon = tagSource.replace('viewBox="0 0 96 72"', 'width="32" height="32" viewBox="5 -8 88 88"');
+await writeFile(path.join(output, 'favicon.svg'), favicon);
 await writeFile(path.join(output, 'social-card.svg'), socialCard);
 await writeFile(path.join(output, 'assettag-logo.svg'), logoTile);
 await writeFile(path.join(output, 'assettag-logo-tag-horizontal.svg'), tagWordmark);
 
-// The supplied ICO and raster icons are tracked at their public URLs. Only the
-// social card and 512px portfolio tile are rendered from the canonical vectors.
+// ICO can store PNG frames directly. Each directory entry points to the same
+// rendered pixels used by the PNG fallbacks.
+function packIcon(frames) {
+  const header = Buffer.alloc(6 + frames.length * 16);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(frames.length, 4);
+  let dataOffset = header.length;
+  for (const [index, { size, png }] of frames.entries()) {
+    const entry = 6 + index * 16;
+    header[entry] = header[entry + 1] = size;
+    header.writeUInt16LE(1, entry + 4);
+    header.writeUInt16LE(32, entry + 6);
+    header.writeUInt32LE(png.length, entry + 8);
+    header.writeUInt32LE(dataOffset, entry + 12);
+    dataOffset += png.length;
+  }
+  return Buffer.concat([header, ...frames.map(frame => frame.png)]);
+}
+
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined, headless: true });
 try {
   const page = await browser.newPage({ colorScheme: 'light' });
+  const renderPng = async (svg, width, height) => {
+    await page.setViewportSize({ width, height });
+    await page.setContent(`<html><head><style>html,body{margin:0;background:transparent}svg{display:block;width:100vw;height:100vh}</style></head><body>${svg}</body></html>`);
+    return page.screenshot({ omitBackground: true });
+  };
   for (const [svg, name, width, height] of [
     [socialCard, 'social-card.png', 1200, 630],
     [logoTile, 'assettag-logo.png', 512, 512],
   ]) {
-    await page.setViewportSize({ width, height });
-    await page.setContent(`<html><head><style>html,body{margin:0;background:transparent}svg{display:block;width:100vw;height:100vh}</style></head><body>${svg}</body></html>`);
-    await page.screenshot({ path: path.join(output, name), omitBackground: true });
+    await writeFile(path.join(output, name), await renderPng(svg, width, height));
   }
-  console.log('Rendered the 1200×630 social card and 512×512 portfolio logo from local Coarse Matrix vectors.');
+  const frames = [];
+  for (const size of [16, 32, 48]) {
+    const png = await renderPng(favicon, size, size);
+    frames.push({ size, png });
+    if (size !== 48) await writeFile(path.join(output, `favicon-${size}.png`), png);
+  }
+  await writeFile(path.join(root, 'public/favicon.ico'), packIcon(frames));
+  console.log('Rendered the social card, portfolio logo and browser tab icons from local Coarse Matrix vectors.');
 } finally {
   await browser.close();
 }
