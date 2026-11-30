@@ -1,5 +1,12 @@
 # Feature expansion checklist
 
+## Mobile dock alignment
+
+| Feature | Branch | Status | Files | Checkpoint | Tests and integration |
+|---|---|---|---|---|---|
+| Fit the crest to the tray, lift the icon and keep the dock above page transitions | align-mobile-dock | Ready to merge | FloatingToolDock, navigation.css, workspace-shell.css, navigation controls and browser tests | 8c1ef6c | All five positions checked at 320, 393 and 844px. Open and collapsed controls retained identical icon pixels halfway through a page fade. |
+| Center the upload button and wrap the footer by sentence | align-mobile-dock | Testing | FilePicker.css, App.tsx, workspace-shell.css and browser tests | 42f6398, 8c1ef6c | Mobile and desktop upload targets verified. Production layout tests cover sentence wrapping, shrinking and enlarged text. |
+
 ## Collapsible mobile dock
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |
