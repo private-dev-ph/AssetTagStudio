@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { LabelTemplate, PageSettings } from '../../types';
 import { DEFAULT_TEMPLATE } from '../../types';
 import { clearEntries, deleteEntry, listEntries, putEntry, type LibraryEntry } from '../../features/storage/library';
 import { mapTemplateFields, parseTemplateDocument, serializeTemplateDocument, type TemplateDocument } from '../../features/templates/documents';
 import type { StudioPageProps } from '../contracts';
 import { ColumnSelect, HelpDetails, NoDataset, ToolFrame } from '../ui';
+import { FilePicker } from '../FilePicker';
 
 type Preset = { name: string; template: LabelTemplate; page?: PageSettings };
 
@@ -75,7 +76,6 @@ export function TemplatesPage({ dataset, template, page, busy, onApplyTemplate, 
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
   const datasetColumns = dataset?.columns ?? [];
   const refs = useMemo(() => selected ? references(selected.template) : [], [selected]);
   const mapped = useMemo(() => selected ? mapTemplateFields(selected.template, datasetColumns, fieldMap) : null, [selected, datasetColumns, fieldMap]);
@@ -189,7 +189,7 @@ export function TemplatesPage({ dataset, template, page, busy, onApplyTemplate, 
       <section className="tool-card">
         <h2>Built-in templates</h2>
         <div className="tool-row">{BUILT_IN_TEMPLATES.map((item) => <button key={item.name} className="secondary-button" disabled={disabled} onClick={() => selectPreset(item)}>{item.name}</button>)}</div>
-        <div className="tool-row"><button className="secondary-button" disabled={disabled} onClick={() => input.current?.click()}>Import .assettag.json</button><input ref={input} type="file" accept=".json,.assettag.json,application/json" hidden onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void importFile(file); event.currentTarget.value = ''; }} /></div>
+        <div className="tool-row"><FilePicker accept=".json,.assettag.json,application/json" inputLabel="Import template JSON file" buttonText="Choose template file" onFile={file => void importFile(file)} disabled={disabled} hint="JSON template · up to 128 KiB" dropTarget /></div>
       </section>
       <section className="tool-card">
         <h2>Your template library</h2>
