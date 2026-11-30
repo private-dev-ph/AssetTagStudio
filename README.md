@@ -1,6 +1,6 @@
 # AssetTag Studio
 
-<img src="public/branding/assettag-logo-horizontal.svg" alt="AssetTag Studio — QR-inspired A/tag logo" width="440" />
+<img src="public/branding/assettag-logo-tag-horizontal.svg" alt="Outlined AssetTag Studio wordmark with the Coarse Matrix hang-tag emblem" width="400" height="72" />
 
 [Brand assets and regeneration guide](docs/branding.md)
 

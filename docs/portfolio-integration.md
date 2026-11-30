@@ -1,6 +1,8 @@
 # Portfolio integration
 
-Branding follow-up: optional `logo` references the tracked 512px `public/branding/assettag-logo.png` tile with meaningful alt text. The upstream loader resolves it against raw main exactly like other image objects. The verifier includes logo existence/tracking and URL resolution. The screenshots and six-frame9.6s demo were refreshed with the QR-inspired header mark; narrative and sample PDF remain unchanged. See branding.md for editable vectors and regeneration.
+The portfolio card uses the upright [512px matrix A](../public/branding/assettag-logo.png). The README, workspace screenshots and demo show the tilted hang-tag used in the web app. The portfolio loader resolves the manifest’s image paths against this repository’s default branch. See the [branding guide](branding.md) for the source vectors and icon sizes.
+
+For a branding-only refresh, set `SHOWCASE_PRESERVE_PDF=1` when running `node scripts/capture-showcase.mjs` against the local production preview. The capture still exports and checks an 11-page PDF with 245 synthetic labels. It leaves the existing sample PDF in place. Run `python scripts/assemble-demo.py` with Pillow installed to assemble the six captured frames.
 
 Contract source: private-dev-ph/portfolio at c2661ae55aa202952d21b66d778f9f0a5a2ec760, docs/portfolio-showcases.md, docs/portfolio-showcase.schema.json and lib/github.ts. Read the current upstream contract when changing metadata; the source checkout used for verification is ignored under .worktrees/portfolio-reference.
 

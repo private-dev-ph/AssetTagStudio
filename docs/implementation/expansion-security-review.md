@@ -1,5 +1,9 @@
 # Expansion security review
 
+## Coarse Matrix artwork
+
+Eight published masters matched entries in the supplied ZIP, allowing for SVG line endings. The web header and social card contain all five paths from the hang-tag and all thirteen lettering paths from the supplied wordmark. XML inspection of the published SVGs found only local fragment references for masks and gradients. The artwork loads from the app origin. The Code Inspector browser test records the page’s existing images before pasting untrusted text and verifies that their sources remain identical afterward. Its request, popup, page-error and literal-text checks also cover the pasted content. No dependencies or production security headers changed in this update.
+
 ## Mobile layout and phone preview
 
 Reviewed the integrated changes at `5e3478f`. The dock decorations use static SVG paths. Page navigation and file selection continue through the existing handlers. The footer changes only the layout of existing text. Package manifests, the lockfile and production headers match the starting commit `cb2e06c`.

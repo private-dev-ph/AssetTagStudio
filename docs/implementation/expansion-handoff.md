@@ -1,5 +1,9 @@
 # Expansion handoff
 
+## Coarse Matrix branding
+
+The branding update started from local feature-expansion at `d8e8015` on `adopt-coarse-matrix-brand`. The source is the owner’s AssetTag-Studio-Coarse-Matrix.zip. The owner selected the tilted hang-tag for the app header. Pair it with the supplied outlined lettering. The browser uses the kit’s size-specific upright icons. Keep the established public and portfolio image URLs. The app artwork and its browser tests landed in `d06baef`. Five screenshots and a 9.6-second GIF were refreshed on the local production build. The capture validated an 11-page download from 245 synthetic records and preserved the existing sample PDF. The portfolio loader and 14 branding-guide links passed. The full production Edge run passed 77 of 78 tests. The Code Inspector test assumed an image-free page. Its revised assertion against the initial image sources passed separately. Ready for local integration into feature-expansion.
+
 ## Help message placement
 
 Work started from local `feature-expansion` at `5b66cad`. The shared help overlay on `position-help-beside-controls` uses the available space beside each trigger, measures the height after the text has wrapped, and keeps 12px clear at the viewport edges. If neither side offers 112px it uses vertical placement. At 320px the Asset Labels heading opens help on the left and Printer Profile Details opens on the right.
