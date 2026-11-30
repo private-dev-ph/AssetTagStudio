@@ -40,6 +40,7 @@
   }
 }
 .floating-tool-dock { display: none; }
+.dock-tab[hidden] { display: none !important; }
 .tool-directory { position: relative; display: grid; gap: 16px; padding-right: 12px; border-right: 1px solid var(--nav-rule); }
 .tool-directory::before {
   content: '';
@@ -119,7 +120,7 @@
 .site-footer nav a { display: inline-flex; min-height: 44px; align-items: center; font-size: 12px; }
 
 @media (max-width: 1099px) {
-  :root { --dock-clearance: calc(8px + env(safe-area-inset-bottom, 0px)); scroll-padding-bottom: var(--dock-clearance); }
+  :root { --dock-clearance: calc(64px + env(safe-area-inset-bottom, 0px)); scroll-padding-bottom: var(--dock-clearance); }
   .studio-layout { display: block; }
   .tool-nav { margin-bottom: 20px; }
   .tool-directory { padding: 0; border: 0; }
@@ -153,51 +154,53 @@
   .floating-tool-dock {
     position: fixed;
     z-index: 20;
-    inset-inline: auto 12px;
+    display: block;
+    left: 50%;
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
     width: min(calc(100vw - 24px), 26rem);
+    height: 0;
+    transform: translateX(-50%);
     pointer-events: none;
   }
   .dock-tab {
-    position: relative;
+    position: absolute;
     z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-width: 92px;
+    inset-inline: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
     min-height: 48px;
-    padding: 0 12px;
+    margin-inline: auto;
+    padding: 0;
     border: 1px solid var(--nav-rule);
-    border-radius: 999px;
+    border-radius: 50%;
     color: var(--ink);
     background: var(--surface);
     box-shadow: 0 5px 22px rgb(13 40 34 / 20%);
-    font-size: .8125rem;
-    font-weight: 700;
-    line-height: 1;
-    white-space: nowrap;
     pointer-events: auto;
     -webkit-tap-highlight-color: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .app-shell .floating-tool-dock .dock-tab { transition: opacity 140ms ease 180ms; }
+    @starting-style {
+      .app-shell .floating-tool-dock .dock-tab:not([hidden]) { opacity: 0; }
+    }
+    .app-shell .floating-tool-dock .dock-tab:focus-visible { transition: none; }
   }
   .dock-tab > svg {
     width: 16px;
     height: 16px;
-    flex: 0 0 16px;
     color: var(--accent-dark);
-    transition: transform 220ms cubic-bezier(.22, .85, .25, 1);
   }
-  .floating-tool-dock[data-open='true'] .dock-tab > svg { transform: rotate(180deg); }
   .dock-tab:hover { border-color: var(--accent); background: var(--wash); }
   .dock-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .group-dock {
     position: absolute;
     inset-inline: 0;
-    bottom: calc(100% + 8px);
+    bottom: 0;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 14px 6px 6px;
@@ -221,6 +224,7 @@
     pointer-events: auto;
     transition-delay: 0s;
   }
+  .floating-tool-dock:has(.dock-tab:focus-visible) .group-dock[inert] { transition: none; }
   .dock-indicator {
     position: absolute;
     z-index: 0;
@@ -333,5 +337,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .app-shell .primary-button:hover:not(:disabled) { transform: none; }
-  .group-dock, .dock-indicator, .group-dock a > svg, .dock-tab > svg { transition: none; animation: none !important; }
+  .group-dock, .dock-indicator, .group-dock a > svg, .dock-tab > svg, .dock-tab { transition: none; animation: none !important; }
 }

@@ -212,6 +212,7 @@ test('mobile tool dock starts collapsed, reveals on scroll, and dismisses by key
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(dock).toHaveAttribute('inert', '');
   await expect(dock).toBeHidden();
+  await expect(tab.locator('span')).toBeHidden();
 
   // The collapsed tab must not intercept real workspace controls beneath it.
   await page.getByRole('button', { name: 'Try sample data', exact: true }).click();
@@ -224,55 +225,44 @@ test('mobile tool dock starts collapsed, reveals on scroll, and dismisses by key
   expect(toggleBox!.x).toBeGreaterThanOrEqual(0);
   expect(toggleBox!.x + toggleBox!.width).toBeLessThanOrEqual(390);
   expect(toggleBox!.y + toggleBox!.height).toBeLessThanOrEqual(844);
+  expect(toggleBox!.x + toggleBox!.width / 2).toBeCloseTo(195, 0);
 
   await page.evaluate(() => window.scrollBy(0, 24));
-  await expect(page.getByRole('button', { name: 'Hide tool dock' })).toHaveAttribute('aria-expanded', 'true');
   await expect(dock).not.toHaveAttribute('inert', '');
   await expect(dock).toBeVisible();
+  await expect(tab).toBeHidden();
+  await dock.evaluate(async panel => { await Promise.all(panel.getAnimations().map(animation => animation.finished)); });
   const dockBox = await dock.boundingBox();
   expect(dockBox!.x).toBeGreaterThanOrEqual(0);
   expect(dockBox!.x + dockBox!.width).toBeLessThanOrEqual(390);
   expect(dockBox!.y + dockBox!.height).toBeLessThanOrEqual(844);
-  const anchoredGeometry = {
-    tab: await tab.boundingBox(),
-    tray: await dock.boundingBox(),
-  };
   await page.evaluate(() => window.scrollBy(0, 40));
-  await expect(page.getByRole('button', { name: 'Hide tool dock' })).toBeVisible();
-  const scrolledGeometry = {
-    tab: await page.getByRole('button', { name: 'Hide tool dock' }).boundingBox(),
-    tray: await dock.boundingBox(),
-  };
-  expect(scrolledGeometry.tab!.x).toBeCloseTo(anchoredGeometry.tab!.x, 0);
-  expect(scrolledGeometry.tab!.y).toBeCloseTo(anchoredGeometry.tab!.y, 0);
-  expect(scrolledGeometry.tray!.x).toBeCloseTo(anchoredGeometry.tray!.x, 0);
-  expect(scrolledGeometry.tray!.y).toBeCloseTo(anchoredGeometry.tray!.y, 0);
+  const afterScroll = await dock.boundingBox();
+  expect(afterScroll!.x).toBeCloseTo(dockBox!.x, 0);
+  expect(afterScroll!.y).toBeCloseTo(dockBox!.y, 0);
 
   await dock.getByRole('link', { name: 'Data' }).click();
   await expect(page).toHaveURL(/#\/data-health$/);
-  await expect(page.getByRole('button', { name: 'Hide tool dock' })).toHaveAttribute('aria-expanded', 'true');
   await expect(dock).toBeVisible();
+  await expect(tab).toBeHidden();
 
   const favorite = page.getByRole('button', { name: 'Favorite Data Health', exact: true });
   await favorite.click();
   await expect(favorite).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByRole('button', { name: 'Show tool dock' })).toHaveAttribute('aria-expanded', 'false');
-
-  await page.getByRole('button', { name: 'Show tool dock' }).click();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Show tool dock' })).toHaveAttribute('aria-expanded', 'false');
+  await expect(tab).toHaveAttribute('aria-expanded', 'false');
   await expect(dock).toHaveAttribute('inert', '');
-  const keyboardToggle = page.getByRole('button', { name: 'Show tool dock' });
-  await keyboardToggle.focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('button', { name: 'Hide tool dock' })).toHaveAttribute('aria-expanded', 'true');
+
+  await tab.click();
+  await expect(dock.locator('a[aria-current]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(tab).toHaveAttribute('aria-expanded', 'false');
+  await expect(dock).toHaveAttribute('inert', '');
+  await expect(tab).toBeFocused();
+  await tab.click();
   await expect(dock).toBeVisible();
-  await page.keyboard.press('Enter');
-  await expect(keyboardToggle).toHaveAttribute('aria-expanded', 'false');
-  await keyboardToggle.click();
-  await expect(dock).toBeVisible();
+  await expect(tab).toBeHidden();
   await page.locator('main').click({ position: { x: 1, y: 1 } });
-  await expect(keyboardToggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(tab).toHaveAttribute('aria-expanded', 'false');
   await expect(dock).toHaveAttribute('inert', '');
 });
 
