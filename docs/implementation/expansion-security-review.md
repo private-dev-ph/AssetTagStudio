@@ -1,5 +1,11 @@
 # Expansion security review
 
+## Mobile layout and phone preview
+
+Reviewed the integrated changes at `5e3478f`. The dock decorations use static SVG paths. Page navigation and file selection continue through the existing handlers. The footer changes only the layout of existing text. Package manifests, the lockfile and production headers match the starting commit `cb2e06c`.
+
+For this phone test, Vite preview served the built `dist` on the Wi-Fi adapter at port 5185. The development server continued to use loopback. The PC returned the production entry point and hashed bundle over Wi-Fi, and a second LAN device established a connection. The session used the existing Windows firewall rules. The test origin uses HTTP, so phone browsers require HTTPS for camera capture.
+
 ## Dock and Favorites workspace
 
 The Favorites router matches tool names against the existing navigation registry. A stale saved route returns to the hub. Keyboard, pointer and scroll listeners live in the narrow-screen component and are removed when their state changes or the component unmounts. The update adds no network endpoint, dependency, credential, or persisted inventory field.

@@ -6,6 +6,10 @@ Work started from local `feature-expansion` at `cb2e06c` on `align-mobile-dock`.
 
 The dock remains open or collapsed across page changes. Open and collapsed icons matched their pre-navigation pixels halfway through a native workspace transition in Edge. The welcome file picker fills the mobile action column. Footer sentences move onto separate rows before the font shrinks, with balanced wrapping at enlarged text settings. Development remains on loopback port 5175. A separate Wi-Fi preview serves static production assets on port 5185. Reload on the phone to pick up a new build.
 
+The footer padding correction landed in `10dd468`. The feature branch merged locally into `feature-expansion` at `5e3478f` with an identical tested source tree and no conflicts. The LAN build returned the final CSS. In a 390px Edge viewport it rendered an 8px lift, a 34px circle around a 22px icon and 4.7px of clearance above the label. The camera requires a secure origin when testing on a physical phone.
+
+`npm test` passed 182 tests in 25 files. Type checking, lint and the production build passed. The final local production run of `npx playwright test --workers=1` passed all 74 Edge tests in 4.3 minutes. An earlier development run timed out on a keyboard file chooser and an in-progress production run encountered a renamed test. Both paths passed in the final run. The build retains the existing chunk-size advisory. The next device check is a physical phone walkthrough on the same Wi-Fi. Read `git rev-parse feature-expansion` for the tip including this verification record.
+
 ## Collapsible mobile dock
 
 Starting expansion commit `d9008a2`. On local `feature-expansion`, the dock branch merged at `f1b4445`, the Favorites workspace at `df57876` and the centered navigation refinement at `b8bc382`. All merged cleanly. The integration tree matches tested feature tip `953f847`. The local development app runs at http://127.0.0.1:5175/ and production preview at http://127.0.0.1:4173/. Main is still `3450713`. The integrated source is verified. The current local branch tip includes the verification record and can be read with git rev-parse feature-expansion.

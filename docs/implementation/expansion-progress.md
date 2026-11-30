@@ -4,8 +4,10 @@
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |
 |---|---|---|---|---|---|
-| Fit the crest to the tray, lift the icon and keep the dock above page transitions | align-mobile-dock | Ready to merge | FloatingToolDock, navigation.css, workspace-shell.css, navigation controls and browser tests | 8c1ef6c | All five positions checked at 320, 393 and 844px. Open and collapsed controls retained identical icon pixels halfway through a page fade. |
-| Center the upload button and wrap the footer by sentence | align-mobile-dock | Testing | FilePicker.css, App.tsx, workspace-shell.css and browser tests | 42f6398, 8c1ef6c | Mobile and desktop upload targets verified. Production layout tests cover sentence wrapping, shrinking and enlarged text. |
+| Fit the crest to the tray, lift the icon and keep the dock above page transitions | align-mobile-dock | Complete | FloatingToolDock, navigation.css, workspace-shell.css, navigation controls and browser tests | 8c1ef6c | Merged at 5e3478f. All five positions checked at 320, 393 and 844px. Open and collapsed controls retained identical icon pixels halfway through a page fade. |
+| Center the upload button and wrap the footer by sentence | align-mobile-dock | Complete | FilePicker.css, App.tsx, styles.css, workspace-shell.css and browser tests | 42f6398, 10dd468 | Merged at 5e3478f. Mobile and desktop picker hit targets passed. The narrow-footer regression caught legacy span padding. Removing it allowed whole sentences to fit at 184px and 200px of content width. |
+
+Integrated verification passed 182 unit tests and 74 production browser tests. Type checking, lint and the production build passed. The phone preview serves the merged application.
 
 ## Collapsible mobile dock
 
