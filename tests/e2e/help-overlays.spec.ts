@@ -105,19 +105,23 @@ test('pinned page hints reposition through resize and scroll, then close when th
   await page.setViewportSize({ width: 390, height: 812 });
   await page.goto('/#/asset-labels');
   await page.getByRole('button', { name: 'Try sample data', exact: true }).click();
+  await expect(page.getByText('demo-assets.csv', { exact: true })).toBeVisible();
   const trigger = page.getByRole('button', { name: 'Help for Asset labels', exact: true });
   const panel = page.locator(`[id="${await trigger.getAttribute('aria-controls')}"]`);
   await trigger.click();
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await expect(panel).toBeVisible();
-  await page.setViewportSize({ width: 320, height: 812 });
+  await page.setViewportSize({ width: 320, height: 420 });
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(trigger).toBeInViewport();
   expectHorizontalPlacement(await hintGeometry(trigger, panel), 'left');
 
   await page.evaluate(() => window.scrollBy(0, 24));
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(trigger).toBeInViewport();
   expectHorizontalPlacement(await hintGeometry(trigger, panel), 'left');
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(trigger).not.toBeInViewport();
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await expect(panel).toHaveAttribute('aria-hidden', 'true');
 });
