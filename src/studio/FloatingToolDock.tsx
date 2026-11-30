@@ -9,6 +9,8 @@ export function FloatingToolDock({ group, children }: { group: ToolGroup; childr
   const dock = useRef<HTMLDivElement>(null);
   const tab = useRef<HTMLButtonElement>(null);
   const dot = useRef<SVGCircleElement>(null);
+  const focusGroupOnOpen = useRef(false);
+  const focusTabOnClose = useRef(false);
   const index = NAVIGATION.findIndex(item => item.group === group);
   const lastIndex = useRef(index);
 
@@ -26,6 +28,16 @@ export function FloatingToolDock({ group, children }: { group: ToolGroup; childr
     return () => animation.cancel();
   }, [index, open]);
 
+  useLayoutEffect(() => {
+    if (open && focusGroupOnOpen.current) {
+      focusGroupOnOpen.current = false;
+      dock.current?.querySelector<HTMLElement>('.group-dock a[aria-current]')?.focus({ preventScroll: true });
+    } else if (!open && focusTabOnClose.current) {
+      focusTabOnClose.current = false;
+      tab.current?.focus({ preventScroll: true });
+    }
+  }, [open]);
+
   useEffect(() => {
     if (!open) {
       // Ignore rubber-band overscroll at either end of the document.
@@ -42,7 +54,7 @@ export function FloatingToolDock({ group, children }: { group: ToolGroup; childr
     }
 
     const dismiss = () => {
-      if (dock.current?.contains(document.activeElement)) tab.current?.focus({ preventScroll: true });
+      if (dock.current?.contains(document.activeElement)) focusTabOnClose.current = true;
       setOpen(false);
     };
     const outsideClick = (event: MouseEvent) => {
@@ -59,15 +71,18 @@ export function FloatingToolDock({ group, children }: { group: ToolGroup; childr
     };
   }, [open]);
 
+  const revealDock = () => {
+    focusGroupOnOpen.current = true;
+    setOpen(true);
+  };
+
   return <div className="floating-tool-dock" data-open={open} ref={dock}>
     <button type="button" className="dock-tab" ref={tab} aria-controls={panelId}
-      aria-expanded={open} aria-label={open ? 'Hide tool dock' : 'Show tool dock'}
-      onClick={() => setOpen(value => !value)}>
+      aria-expanded={open} aria-label="Show tool dock" hidden={open} onClick={revealDock}>
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
         strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
         <path d="m3.5 10 4.5-4.5 4.5 4.5" />
       </svg>
-      <span>Tool dock</span>
     </button>
     <nav id={panelId} className="group-dock" aria-label="Tool groups" data-active={group} inert={!open}>
       <svg className="dock-indicator" viewBox="0 0 96 72" aria-hidden="true" focusable="false">

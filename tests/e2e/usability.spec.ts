@@ -209,37 +209,49 @@ test('phone and tablet navigation groups route directly, remember tools, and wor
   }
 });
 
-test('mobile footer stays compact and links remain usable after minimizing the dock', async ({ page }) => {
-  for (const width of [320, 375, 844]) {
-    await page.setViewportSize({ width, height: 812 });
-    await openView(page, 'asset-labels');
-    await page.getByRole('button', { name: 'Try sample data', exact: true }).click();
-    await page.getByRole('button', { name: 'Show tool dock' }).click();
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    const dockToggle = page.getByRole('button', { name: 'Hide tool dock' });
-    await expect(dockToggle).toHaveAttribute('aria-expanded', 'true');
-    const footerLink = page.getByRole('link', { name: 'Apache License 2.0' });
-    await expect(footerLink).toBeInViewport();
-    const footerBox = (await footerLink.boundingBox())!;
-    const footerBottom = await page.locator('footer').evaluate(element => element.getBoundingClientRect().bottom);
-    const viewportHeight = await page.evaluate(() => window.innerHeight);
-    expect(footerBottom - (footerBox.y + footerBox.height)).toBeGreaterThanOrEqual(0);
-    expect(footerBottom - (footerBox.y + footerBox.height)).toBeLessThanOrEqual(16);
-    expect(viewportHeight - footerBottom).toBeLessThanOrEqual(100);
+test.describe('touch viewport', () => {
+  test.use({ isMobile: true, hasTouch: true });
 
-    await dockToggle.click();
-    await expect(page.getByRole('button', { name: 'Show tool dock' })).toHaveAttribute('aria-expanded', 'false');
-    const linkHit = await footerLink.evaluate((link, point) => {
-      const hit = document.elementFromPoint(point.x, point.y);
-      return hit === link || link.contains(hit);
-    }, { x: footerBox.x + footerBox.width / 2, y: footerBox.y + footerBox.height / 2 });
-    expect(linkHit).toBe(true);
-    const licenseTab = page.waitForEvent('popup');
-    await footerLink.click();
-    const license = await licenseTab;
-    await expect(license).toHaveURL(/\/LICENSE\.txt$/);
-    await license.close();
-  }
+  test('mobile footer stays compact and links remain usable after minimizing the dock', async ({ page }) => {
+    for (const width of [320, 375, 844]) {
+      await page.goto('about:blank');
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto('/#/asset-labels');
+      await page.getByRole('button', { name: 'Try sample data', exact: true }).click();
+      await expect(page.locator('.single-preview img')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      const dockToggle = page.locator('.dock-tab');
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect(dockToggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(dockToggle).toBeHidden();
+      await page.locator('.footer-brand').click();
+      await expect(dockToggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(dockToggle).toBeVisible();
+      const footerLink = page.getByRole('link', { name: 'Apache License 2.0' });
+      await expect(footerLink).toBeInViewport();
+      const footerBox = (await footerLink.boundingBox())!;
+      const footerBottom = await page.locator('footer').evaluate(element => element.getBoundingClientRect().bottom);
+      const viewportHeight = await page.evaluate(() => window.innerHeight);
+      const linkBottom = footerBox.y + footerBox.height;
+      const dockBox = (await dockToggle.boundingBox())!;
+      const navBox = (await page.getByRole('navigation', { name: 'Project links' }).boundingBox())!;
+      expect(Math.abs(viewportHeight - footerBottom)).toBeLessThanOrEqual(2);
+      expect(viewportHeight - linkBottom).toBeGreaterThanOrEqual(56);
+      expect(viewportHeight - linkBottom).toBeLessThanOrEqual(68);
+      expect(Math.abs(dockBox.x + dockBox.width / 2 - width / 2)).toBeLessThanOrEqual(2);
+      expect(Math.abs(navBox.x + navBox.width / 2 - width / 2)).toBeLessThanOrEqual(2);
+      expect(dockBox.y).toBeGreaterThanOrEqual(linkBottom - 4);
+
+      const linkHit = await footerLink.evaluate((link, point) => {
+        const hit = document.elementFromPoint(point.x, point.y);
+        return hit === link || link.contains(hit);
+      }, { x: footerBox.x + footerBox.width / 2, y: footerBox.y + footerBox.height / 2 });
+      expect(linkHit).toBe(true);
+      const licenseResponse = page.context().waitForEvent('response', response => new URL(response.url()).pathname.endsWith('/LICENSE.txt'));
+      await footerLink.click();
+      expect((await licenseResponse).status()).toBe(200);
+    }
+  });
 });
 
 test('ID guidance explains protected populated cells and the blank fixture generates three IDs', async ({ page, request }) => {

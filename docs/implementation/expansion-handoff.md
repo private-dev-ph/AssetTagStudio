@@ -1,12 +1,8 @@
 # Expansion handoff
 
-## Favorites workspace
+## Collapsible mobile dock
 
-Local branch favorite-workspace builds on dock checkpoint 32f8f42. The nested #/favorites/<tool> route retains the actual tool body, inventory and Favorites group. Unstarring the open tool returns to the hub. Five focused Favorites cases passed in Edge and 182 unit tests passed. Next, integrate the centered icon-only dock, rerun the complete browser suite and record the merge commits. Local main remains at 3450713.
-
-## Floating mobile navigation
-
-The local `collapsible-tool-dock` branch began at `d9008a2`. Its fixed tab reveals the tool groups on a downward scroll or tap. The crest moves between the existing group routes. The footer ends 8px below its links on mobile before the device safe area. Phone and tablet hit tests passed. Next steps are the browser regressions, dependent Favorites workspace integration and final verification on `feature-expansion`.
+Starting expansion commit `d9008a2`. The dock and elastic indicator landed at `32f8f42` on `collapsible-tool-dock`. Scoped Favorites routes landed at `fc28c4c` on `favorite-workspace`. The current local branch, `center-mobile-navigation`, builds on both. Its fixed icon and group tray occupy the same bottom-center position in different states. The footer reserves one button-height plus spacing. The next checkpoint is final local Edge verification and merging the three branches into `feature-expansion`.
 
 ## Favorites and workspace interactions
 

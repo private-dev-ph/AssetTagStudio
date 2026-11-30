@@ -1,16 +1,12 @@
 # Feature expansion checklist
 
-## Favorites workspace
+## Collapsible mobile dock
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |
 |---|---|---|---|---|---|
-| Scoped tool routes and saved-tool navigation | favorite-workspace | Ready to merge | App, ToolNavigation, FavoritesPage, useStudioRoute, workspace, browser tests | Branch base 32f8f42 | 182 unit tests and five local Favorites browser cases passed. Dock layout refinement pending. |
-
-## Floating mobile navigation
-
-| Feature | Branch | Status | Files | Checkpoint | Tests and integration |
-|---|---|---|---|---|---|
-| Fixed dock tab, elastic indicator and compact footer | collapsible-tool-dock | Testing | FloatingToolDock, ToolNavigation, navigation.css, workspace-shell.css, browser tests | Based on d9008a2 | Local touch and geometry checks passed across four sizes. Production browser suite running. |
+| Scroll reveal, dismissal and elastic dock indicator | collapsible-tool-dock | Ready to merge | FloatingToolDock, ToolNavigation, navigation.css and browser tests | 32f8f42 | Actual browser animation sampled during a long jump. Circle and icon settled within 1px at 320, 390, 844 and 1024px. |
+| Scoped routes and saved-tool navigation | favorite-workspace | Ready to merge | App, workspace routing, FavoritesPage and adjacent tests | fc28c4c | 182 unit tests and five focused Favorites browser cases passed. Depends on the dock branch. |
+| Centered icon, exclusive open tray and compact footer | center-mobile-navigation | Testing | FloatingToolDock, navigation.css, workspace-shell.css and browser tests | Based on fc28c4c | Verifying closed/open keyboard behavior, footer link clearance and production browser suite. |
 
 ## Favorites and workspace interactions
 

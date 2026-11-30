@@ -1,5 +1,16 @@
 # Expansion security review
 
+## Dock and Favorites workspace
+
+The Favorites router matches tool names against the existing navigation registry. A stale saved route returns to the hub. Keyboard, pointer and scroll listeners live in the narrow-screen component and are removed when their state changes or the component unmounts. The update adds no network endpoint, dependency, credential, or persisted inventory field.
+
+| Severity | Area and finding | Disposition and remaining risk |
+|---|---|---|
+| High | Windows development server. Vite 7.3.6 is affected by [GHSA-587h-7wmj-h5pm](https://github.com/advisories/GHSA-587h-7wmj-h5pm). | Pre-existing development dependency. The local preview binds to loopback and the deployed site serves static files. The affected development functionality remains installed. A separate toolchain update should move to a patched release and rerun the audit. |
+| Moderate | The full npm audit reports nine additional affected development dependency entries. | The UI update preserves the lockfile. Review the dependency tree during the toolchain update. |
+
+`npm audit --omit=dev` reported zero runtime dependency findings. The full audit reported one high and nine moderate entries.
+
 ## Favorites, overlays and file controls
 
 Favorites writes one boolean flag per known tool to browser storage. Imported values, filenames and external URLs are outside that schema. Route snapshots live in the browser compositor. Help text stays in React children, including diagnostic messages rendered into the overlay. The shared picker and drop handlers pass a browser File to each existing local importer, preserving the spreadsheet, JSON and image validation boundaries. The update adds no runtime dependencies or outgoing requests.
