@@ -1,5 +1,11 @@
 # Feature expansion checklist
 
+## Mobile tool dock and motion, November 30
+
+| Feature | Branch | Status | Files | Latest checkpoint | Verification | Integration |
+|---|---|---|---|---|---|---|
+| Group dock, remembered tools, animated buttons and hints | mobile-tool-dock | Ready to merge | ToolNavigation.tsx, navigation.css, ui.tsx, hints.css, App.tsx, usability.spec.ts | 2b56185 | 181 unit and 41 production Edge tests passed. Lint, types and build passed. Taps, hint reversal, press feedback, dark mode and reduced motion checked locally. | Based on c248be7. No outstanding dependencies. |
+
 ## Navigation and help update, November 30
 
 | Feature | Branch | Status | Files | Verification | Integration |

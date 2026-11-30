@@ -1,5 +1,11 @@
 # Expansion handoff
 
+## Mobile tool dock and motion
+
+Verified source `2b56185` on `mobile-tool-dock` started from local `feature-expansion` at `c248be7`. Under 1100 CSS pixels, the four group links remember their last tool until reload. Tapping the active group from a long page reveals its sibling links above the workspace. The desktop rail and dock share the existing hash routes. The shared hint disclosure animates height and opacity in both directions and honours reduced motion.
+
+`npm test` passed 181 tests. `npm run test:e2e` passed all 41 using Edge against the local production preview at port 4173. Type checking, lint and the production build passed. Additional Edge checks covered 320px width, landscape, dark mode, finger taps on a loaded dataset, rapid hint reversal, and button hover/press. A bounding box assertion in the new footer test was corrected during type checking. The existing Vite chunk-size advisory remains. Physical iOS/Android testing is outstanding. Next step is to merge this verified branch locally into `feature-expansion` and check the integrated routes.
+
 ## November 30 interface update
 
 Local integration is complete on `feature-expansion` at source merge `85dfe5c` (feature tip `36d3b42`). The published expansion is still at the October checkpoint `63a1849`. The latest local commit adds completion records. Use the running preview for review.

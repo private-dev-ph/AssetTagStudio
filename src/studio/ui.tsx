@@ -1,5 +1,6 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { Dataset } from '../types';
+import './hints.css';
 
 function HelpIcon() {
   return <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
@@ -7,24 +8,52 @@ function HelpIcon() {
   </svg>;
 }
 
+function useHintDisclosure() {
+  const [open, setOpen] = useState(false);
+  const helpId = useId();
+  const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const toggle = () => {
+    if (open && panel.current?.contains(document.activeElement)) button.current?.focus();
+    setOpen(value => !value);
+  };
+  return { open, helpId, button, panel, toggle };
+}
+
+function HintPanel({ id, open, className, panelRef, children }: {
+  id: string;
+  open: boolean;
+  className: string;
+  panelRef: RefObject<HTMLDivElement | null>;
+  children: ReactNode;
+}) {
+  return <div ref={panelRef} className={`hint-panel ${className}${open ? ' is-open' : ''}`} id={id} aria-hidden={!open} inert={!open}>
+    <div className="hint-panel-inner">
+      <div className="hint-panel-copy">{children}</div>
+    </div>
+  </div>;
+}
+
 export function HelpDetails({ label, children }: { label: string; children: ReactNode }) {
-  return <details className="help-details">
-    <summary><HelpIcon />{label}</summary>
-    <div className="help-content">{children}</div>
-  </details>;
+  const { open, helpId, button, panel, toggle } = useHintDisclosure();
+  return <div className="help-details">
+    <button ref={button} type="button" className="help-summary" aria-expanded={open} aria-controls={helpId} onClick={toggle}>
+      <HelpIcon />{label}
+    </button>
+    <HintPanel panelRef={panel} id={helpId} className="help-content" open={open}>{children}</HintPanel>
+  </div>;
 }
 
 export function PageHeading({ title, children }: { title: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const helpId = useId();
+  const { open, helpId, button, panel, toggle } = useHintDisclosure();
   return <header className="tool-heading">
     <div className="heading-row">
       <h1>{title}</h1>
-      <button type="button" className="page-help" aria-label={`Help for ${title}`} aria-expanded={open} aria-controls={helpId} onClick={() => setOpen(!open)}>
+      <button ref={button} type="button" className="page-help" aria-label={`Help for ${title}`} aria-expanded={open} aria-controls={helpId} onClick={toggle}>
         <HelpIcon />
       </button>
     </div>
-    <div className="page-help-panel" id={helpId} hidden={!open}>{children}</div>
+    <HintPanel panelRef={panel} id={helpId} className="page-help-panel" open={open}>{children}</HintPanel>
   </header>;
 }
 

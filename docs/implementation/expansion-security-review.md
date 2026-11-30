@@ -1,5 +1,9 @@
 # Expansion security review
 
+## Mobile navigation and hints, November 30
+
+Reviewed the dock and disclosure changes from `c248be7`. Every dock destination comes from the existing typed tool directory. The four remembered destinations exist in component memory until reload. Help text and diagnostic messages use React children, and closed panels become inert as soon as the user closes them. This patch introduces no network calls, storage writes or runtime dependencies. No security findings were identified in the changed code.
+
 Scope: integrated twelve-feature expansion on local feature-expansion; final source reviewed on expansion-workspace. Main/live deployment unchanged. Review date2026-10-05. Root architecture review plus independent Luna High read-only review. No credentials or production data added.
 
 | Severity | Area / finding | Disposition / fix | Fix commit | Remaining risk |

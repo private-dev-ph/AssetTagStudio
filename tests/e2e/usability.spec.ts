@@ -145,44 +145,112 @@ test('desktop tool navigation exposes 13 labelled icon links and view-specific h
   expect(panelId).toBeTruthy();
   const panel = page.locator(`[id="${panelId}"]`);
   await expect(panel).toBeHidden();
-  await help.click();
+  const transition = await panel.evaluate(element => getComputedStyle(element).transitionDuration);
+  expect(transition.split(',').some(value => Number.parseFloat(value) > 0)).toBe(true);
+  const sampleHintTransition = () => panel.evaluate(async element => {
+    const beforeHeight = element.getBoundingClientRect().height;
+    const trigger = document.querySelector(`[aria-controls="${CSS.escape(element.id)}"]`) as HTMLButtonElement | null;
+    if (!trigger) throw new Error('Hint toggle was not found.');
+    trigger.click();
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    element.getBoundingClientRect(); // Flush the new grid size before sampling its transition.
+    const animation = element.getAnimations().find(item =>
+      'transitionProperty' in item && (item as Animation & { transitionProperty: string }).transitionProperty === 'grid-template-rows');
+    if (!animation) throw new Error('Grid row transition was not created.');
+    const duration = Number(animation.effect?.getTiming().duration);
+    animation.pause();
+    await animation.ready;
+    animation.currentTime = duration / 2;
+    const middleHeight = element.getBoundingClientRect().height;
+    animation.finish();
+    const endHeight = element.getBoundingClientRect().height;
+    return { beforeHeight, middleHeight, endHeight, duration };
+  });
+  const opening = await sampleHintTransition();
   await expect(help).toHaveAttribute('aria-expanded', 'true');
   await expect(panel).toBeVisible();
   await expect(panel).toContainText(/identifiers?/i);
+  expect(opening.duration).toBeGreaterThan(0);
+  expect(opening.beforeHeight).toBe(0);
+  expect(opening.middleHeight).toBeGreaterThan(opening.beforeHeight);
+  expect(opening.endHeight).toBeGreaterThan(opening.middleHeight);
+  const closing = await sampleHintTransition();
+  expect(closing.duration).toBeGreaterThan(0);
+  expect(closing.beforeHeight).toBeGreaterThan(0);
+  expect(closing.middleHeight).toBeGreaterThan(0);
+  expect(closing.middleHeight).toBeLessThan(closing.beforeHeight);
+  expect(closing.endHeight).toBe(0);
+  await expect(help).toHaveAttribute('aria-expanded', 'false');
+  await help.click();
+  await expect(help).toHaveAttribute('aria-expanded', 'true');
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await help.click();
+  await expect(help).toHaveAttribute('aria-expanded', 'false');
   await expect.poll(() => activeIcon.evaluate(element => getComputedStyle(element).animationName)).toBe('none');
   expect(await help.evaluate(element => getComputedStyle(element).transitionDuration)).toBe('0s');
+  expect(await panel.evaluate(element => getComputedStyle(element).transitionDuration)).toBe('0s');
 });
 
-test('mobile tool picker closes after route selection and remains usable by keyboard', async ({ page }) => {
+test('phone and tablet navigation groups route directly, remember tools, and work by keyboard', async ({ page }) => {
+  for (const width of [375, 768, 1024]) {
+    await page.goto('about:blank');
+    await page.setViewportSize({ width, height: 812 });
+    await openView(page, 'asset-labels');
+    const groups = page.getByRole('navigation', { name: 'Tool groups', exact: true });
+    const tools = page.getByRole('navigation', { name: 'Studio tools', exact: true });
+    await expect(groups).toBeVisible();
+    await expect(groups.getByRole('link')).toHaveText(['Create', 'Data', 'Design', 'Tools']);
+    const groupBox = (await groups.boundingBox())!;
+    expect(groupBox.x).toBeGreaterThanOrEqual(0);
+    expect(groupBox.x + groupBox.width).toBeLessThanOrEqual(width);
+    expect(groupBox.y + groupBox.height).toBeLessThanOrEqual(812);
+    const create = groups.getByRole('link', { name: 'Create', exact: true });
+    await expect(create).toHaveAttribute('aria-current', 'true');
+    await expect(tools.getByRole('link', { name: 'Asset labels', exact: true })).toHaveAttribute('aria-current', 'page');
+
+    // Only the current group's sibling routes are exposed to assistive technology.
+    await expect(tools.getByRole('link')).toHaveText(['Asset labels', 'Cable labels', 'Location labels', 'QR & barcode']);
+
+    // A group opens its last-used tool, or its first tool on the first visit.
+    await groups.getByRole('link', { name: 'Data', exact: true }).click();
+    await expect(page).toHaveURL(/#\/data-health$/);
+    await expect(groups.getByRole('link', { name: 'Data', exact: true })).toHaveAttribute('aria-current', 'true');
+    await tools.getByRole('link', { name: 'Serial tools', exact: true }).click();
+    await expect(page).toHaveURL(/#\/serial-tools$/);
+    await groups.getByRole('link', { name: 'Create', exact: true }).click();
+    await expect(page).toHaveURL(/#\/asset-labels$/);
+    await groups.getByRole('link', { name: 'Data', exact: true }).click();
+    await expect(page).toHaveURL(/#\/serial-tools$/);
+
+    // Native links remain in the tab order and Enter activates them without a picker.
+    const design = groups.getByRole('link', { name: 'Design', exact: true });
+    await design.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#\/templates$/);
+    await tools.getByRole('link', { name: 'QR payload builder', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#\/payload-builder$/);
+
+    // Direct hashes select their group, and browser history restores the prior route/group.
+    await page.goto('/#/fieldlens');
+    await expect(groups.getByRole('link', { name: 'Tools', exact: true })).toHaveAttribute('aria-current', 'true');
+    await expect(tools.getByRole('link', { name: 'FieldLens export', exact: true })).toHaveAttribute('aria-current', 'page');
+    await page.goBack();
+    await expect(page).toHaveURL(/#\/payload-builder$/);
+    await expect(groups.getByRole('link', { name: 'Design', exact: true })).toHaveAttribute('aria-current', 'true');
+  }
+});
+
+test('mobile footer content clears the fixed tool-group landmark', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await openView(page, 'asset-labels');
-  const nav = page.locator('nav[aria-label="Studio tools"]');
-  const toggle = nav.getByRole('button', { name: 'Choose a tool', exact: true });
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await nav.getByRole('link', { name: 'Cable labels', exact: true }).click();
-  await expect(page).toHaveURL(/#\/cable-labels$/);
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(nav.locator('a[href="#/cable-labels"]')).toHaveAttribute('aria-current', 'page');
-
-  await toggle.focus();
-  await page.keyboard.press('Enter');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  const serialLink = nav.getByRole('link', { name: 'Serial tools', exact: true });
-  await serialLink.focus();
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/serial-tools$/);
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(nav.locator('a[href="#/serial-tools"]')).toHaveAttribute('aria-current', 'page');
-
-  await toggle.focus();
-  await page.keyboard.press('Enter');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await nav.getByRole('link', { name: 'Asset labels', exact: true }).click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(nav.locator('a[href="#/asset-labels"]')).toHaveAttribute('aria-current', 'page');
+  const groups = page.getByRole('navigation', { name: 'Tool groups', exact: true });
+  await page.evaluate(() => { document.documentElement.scrollTop = document.documentElement.scrollHeight; });
+  await expect(page.getByRole('link', { name: 'Apache License 2.0' })).toBeInViewport();
+  const groupBox = (await groups.boundingBox())!;
+  const footerLink = page.getByRole('link', { name: 'Apache License 2.0' });
+  const footerBox = (await footerLink.boundingBox())!;
+  expect(footerBox.y + footerBox.height).toBeLessThanOrEqual(groupBox.y);
 });
 
 test('ID guidance explains protected populated cells and the blank fixture generates three IDs', async ({ page, request }) => {
