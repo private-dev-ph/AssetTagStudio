@@ -4,7 +4,7 @@
 
 | Feature | Branch | Status | Files | Verification | Integration |
 |---|---|---|---|---|---|
-| Tool icons, responsive navigation, optional help, motion and footer | refine-tool-navigation | Ready to merge | App.tsx, studio navigation and page components, usability.spec.ts | 181 unit tests, 40 Edge tests, type checking, lint and build passed. Final empty-state fix passed the all-route keyboard and mobile/footer checks. | UI commit 3b5367f, based on feature-expansion at 63a1849 |
+| Tool icons, responsive navigation, optional help, motion and footer | refine-tool-navigation | Complete | App.tsx, studio navigation and page components, usability.spec.ts | 181 unit tests, 40 Edge tests, type checking, lint and build passed. Final empty-state fix passed the all-route keyboard and mobile/footer checks. | UI 3b5367f and fix 36d3b42 merged locally into feature-expansion at 85dfe5c |
 
 All twelve requested features and user testing follow-up implemented, locally verified and published on origin/feature-expansion. Starting/current main:345071383d7029423e805efb799204e6852f69f7. Latest verified source:38d21bd69603d3a0abb90fc2ac727496e07f1544; publication checkpointb9f0cc18cad7090a7731fee0adba4e0c394d7468, followed by final closure documentation. Owner explicitly authorized branch publication after testing. No main merge, production deployment or hosted tests initiated. Updated2026-10-05. Attached plan is specification; repository operations follow the user's request.
 
