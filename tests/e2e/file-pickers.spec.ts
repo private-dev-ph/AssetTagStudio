@@ -23,6 +23,49 @@ test('spreadsheet picker keeps the welcome artwork and supports keyboard and sam
   await expect(input).toHaveValue('');
 });
 
+test('Asset Labels centers the file action and its full mobile hit target opens the native picker', async ({ page }) => {
+  const viewports = [{ width: 390, height: 844 }, { width: 1440, height: 900 }];
+  await page.setViewportSize(viewports[0]);
+  await page.goto('/#/asset-labels');
+
+  for (const [index, viewport] of viewports.entries()) {
+    if (index > 0) {
+      await page.setViewportSize(viewport);
+      await page.reload();
+    }
+
+    const choose = page.getByRole('button', { name: 'Choose a file', exact: true });
+    const geometry = await choose.evaluate(button => {
+      const bounds = button.getBoundingClientRect();
+      const picker = button.closest('.file-picker')!.getBoundingClientRect();
+      return {
+        buttonWidth: bounds.width,
+        buttonCenter: bounds.left + bounds.width / 2,
+        pickerCenter: picker.left + picker.width / 2,
+        justifyContent: getComputedStyle(button).justifyContent,
+      };
+    });
+    expect(geometry.justifyContent).toBe('center');
+    expect(Math.abs(geometry.buttonCenter - geometry.pickerCenter)).toBeLessThanOrEqual(1);
+
+    if (viewport.width <= 480) {
+      const sample = await page.getByRole('button', { name: 'Try sample data', exact: true }).boundingBox();
+      expect(sample).not.toBeNull();
+      expect(Math.abs(geometry.buttonWidth - sample!.width)).toBeLessThanOrEqual(1);
+    }
+
+    const chooserPromise = page.waitForEvent('filechooser');
+    await choose.click({ position: { x: geometry.buttonWidth - 2, y: 22 } });
+    const chooser = await chooserPromise;
+    await chooser.setFiles({
+      name: `centered-${viewport.width}.csv`,
+      mimeType: 'text/csv',
+      buffer: Buffer.from('Asset ID,Name\nCENTER-1,Hit target\n'),
+    });
+    await expect(page.getByText('1 rows · 2 columns')).toBeVisible();
+  }
+});
+
 test('template and printer imports keep their format hints and validation errors', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Asset labels', exact: true }).click();
