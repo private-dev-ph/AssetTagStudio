@@ -4,7 +4,11 @@
 
 Work started from local `feature-expansion` at `13c1141`. Favorites and route transitions landed at `18696db`. Floating help at `42604a1` passed six isolated Edge tests and type checking. Merge `fbfe567` reconciled the heading conflict by keeping the page title, star and new overlay trigger. File controls at `e1713d5` passed three isolated Edge tests and type checking and merged cleanly at `6f5a09c`. The combined application source checkpoint is `56d7ee5`.
 
-Build, lint and all 181 unit tests passed locally. The first production browser run passed 58 of 59 tests. A substring label selector matched both the Serial Tools validation input and its newly named help panel. The test now targets the exact textbox and its original validation assertions passed on rerun. The temporary feature worktrees were removed after checking their contents were committed and integrated. Next, run the complete browser suite on the local integration branch.
+All three branches are integrated into local `feature-expansion` at merge `f093afa`. `main` remains at `3450713`. The temporary feature worktrees were removed after checking their contents were committed and integrated. The current branch tip includes this verification record and can be read with `git rev-parse feature-expansion`.
+
+`npm test` passed 181 tests in 25 files. `npm run build`, `npm run lint` and `npm run typecheck` passed. The first production browser run passed 58 of 59 tests. A substring selector matched both the Serial Tools textbox and its newly named help panel. After targeting the exact textbox, the original validation assertions passed. The final `npm run test:e2e` on the integrated checkout passed all 59 tests in Edge against http://127.0.0.1:4173. The existing Vite chunk-size advisory remains.
+
+The development app runs at http://127.0.0.1:5175/#/favorites. A separate walkthrough starred every tool, reloaded the hub and checked all four categories and the three desktop shortcuts. At 375px the help overlay left the file button in place. At 1440 × 900 the short-page footer ended at 900px. Physical iOS and Android evaluation remains a follow-up. There is no active implementation work for this update.
 
 ## Mobile tool dock and motion
 

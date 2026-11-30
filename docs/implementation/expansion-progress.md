@@ -4,9 +4,11 @@
 
 | Feature | Branch | Status | Scope | Checkpoint | Verification and integration |
 |---|---|---|---|---|---|
-| Favorites, navigation highlights, page transitions and footer | favorite-tools | Ready to merge | Routing, preferences, page shell, desktop and mobile navigation | 56d7ee5 | Five Favorites/route tests and four indicator tests passed locally. All 13 headers, reload and desktop shortcut limit also verified. Integrated tests exercised all three branches. Final local run pending. |
-| Floating help | floating-help | Ready to merge | Shared help triggers and panels | 42604a1 | Six isolated Edge tests and type checking passed. Combined with the heading star at fbfe567. Integrated overlay and 14-route keyboard checks passed. |
-| File picker controls | file-picker-controls | Ready to merge | Spreadsheet, template, printer and image imports | e1713d5 | Three isolated Edge tests and type checking passed. Integrated at 6f5a09c. Integrated tests exercised all three branches. Final local run pending. |
+| Favorites, navigation highlights, page transitions and footer | favorite-tools | Complete | Routing, preferences, page shell, desktop and mobile navigation | 56d7ee5 | Five Favorites/route and four highlight tests passed. All 13 headers, reload and the desktop shortcut limit were also checked. Merged into feature-expansion at f093afa. |
+| Floating help | floating-help | Complete | Shared help triggers and panels | 42604a1 | Six overlay tests and the 14-route keyboard check passed. Integrated at fbfe567, then f093afa. |
+| File picker controls | file-picker-controls | Complete | Spreadsheet, template, printer and image imports | e1713d5 | Three picker tests plus existing import failure and recovery tests passed. Integrated at 6f5a09c, then f093afa. |
+
+Local integration verification passed all 181 unit tests and all 59 production Edge tests, the production build, type checking and lint. Mobile checks used local emulation. The live site and GitHub branch were outside this update.
 
 ## Mobile tool dock and motion, November 30
 
