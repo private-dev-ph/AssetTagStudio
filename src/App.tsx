@@ -40,12 +40,19 @@ function App() {
   const missingFavorite = route.inFavorites && !savedTools.favorites.includes(route.view);
   const view = missingFavorite ? 'favorites' : route.view;
   useEffect(() => {
-    // A saved link can also be removed by another tab while its tool is open.
-    const current = routeFromHash(window.location.hash);
-    if (missingFavorite && current.inFavorites && current.view === route.view) {
-      window.location.replace('#/favorites');
+    // Canonicalize invalid saved-tool hashes from the hash event itself. The
+    // route hook may still be animating the previous view when a stale link is
+    // re-entered, so waiting for its rendered route can miss that navigation.
+    function canonicalizeFavoriteHash() {
+      const current = routeFromHash(window.location.hash);
+      if (current.inFavorites && !savedTools.favorites.includes(current.view)) {
+        window.location.replace('#/favorites');
+      }
     }
-  }, [missingFavorite, route.view]);
+    canonicalizeFavoriteHash();
+    window.addEventListener('hashchange', canonicalizeFavoriteHash);
+    return () => window.removeEventListener('hashchange', canonicalizeFavoriteHash);
+  }, [savedTools.favorites]);
   const [templateName, setTemplateName] = useState('Current label');
   const [lastJob, setLastJob] = useState<PrintJob | null>(null);
   const history = useRef(new UndoHistory<WorkspaceSnapshot>(estimateSnapshot));
