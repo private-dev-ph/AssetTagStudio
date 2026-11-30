@@ -2,7 +2,9 @@
 
 ## Favorites and workspace interactions
 
-Work started from local `feature-expansion` at `13c1141`. The main checkout uses `favorite-tools`. The isolated `floating-help` and `file-picker-controls` worktrees share the same base. Favorites will use existing hash routes and store only known tool identifiers. The page shell owns route transitions and footer layout. Shared Help and file picker components own their interactions. Verify the branches locally and integrate them into `feature-expansion`.
+Work started from local `feature-expansion` at `13c1141`. Favorites and route transitions landed at `18696db`. Floating help at `42604a1` passed six isolated Edge tests and type checking. Merge `fbfe567` reconciled the heading conflict by keeping the page title, star and new overlay trigger. File controls at `e1713d5` passed three isolated Edge tests and type checking and merged cleanly at `6f5a09c`. The combined application source checkpoint is `56d7ee5`.
+
+Build, lint and all 181 unit tests passed locally. The first production browser run passed 58 of 59 tests. A substring label selector matched both the Serial Tools validation input and its newly named help panel. The test now targets the exact textbox and its original validation assertions passed on rerun. The temporary feature worktrees were removed after checking their contents were committed and integrated. Next, run the complete browser suite on the local integration branch.
 
 ## Mobile tool dock and motion
 

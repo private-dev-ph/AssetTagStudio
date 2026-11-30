@@ -1,5 +1,9 @@
 # Expansion security review
 
+## Favorites, overlays and file controls
+
+Favorites writes one boolean flag per known tool to browser storage. Imported values, filenames and external URLs are outside that schema. Route snapshots live in the browser compositor. Help text stays in React children, including diagnostic messages rendered into the overlay. The shared picker and drop handlers pass a browser File to each existing local importer, preserving the spreadsheet, JSON and image validation boundaries. The update adds no runtime dependencies or outgoing requests.
+
 ## Mobile navigation and hints, November 30
 
 Reviewed the dock and disclosure changes from `c248be7`. Every dock destination comes from the existing typed tool directory. The four remembered destinations exist in component memory until reload. Help text and diagnostic messages use React children, and closed panels become inert as soon as the user closes them. This patch introduces no network calls, storage writes or runtime dependencies. No security findings were identified in the changed code.
