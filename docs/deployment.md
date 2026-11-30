@@ -54,20 +54,21 @@ To verify a deployed build with the same synthetic-data suite, set `PLAYWRIGHT_B
 
 Main-production acceptance on 2026-10-04: 16/16 hosted Edge tests passed (2.3 minutes), 16/16 local production Edge tests passed (1.9 minutes), and GitHub Actions run37206304887 passed clean install, types/lint, 100 unit tests, 16 Chromium browser tests (22.2 seconds), build and audit0 on ac3fa0e. The suite includes actual QR/Code128 PDF downloads, multiple-sheet Excel import, Unicode QR decode, 20k repeated labels/834 pages, recovery/cancellation and no inventory network/storage transmission. Both live hostnames serve complete `/LICENSE.txt`, `/NOTICE.txt` and `/third-party-notices.txt` with the configured security headers and no injected analytics. Physical print hardware remains unverified.
 
-On slower Windows machines, the automatic Playwright webServer can exceed its 60-second cold build/start deadline before tests begin. Build first, then start the existing production server in one terminal:
+Playwright allows five minutes for a cold build and server startup. To reuse one local build across multiple browser sessions, start the production server in one terminal.
 
 ```powershell
 npm run build
-node tests/serve-production.mjs
+node tests/serve-production.mjs 4289
 ```
 
-In a second terminal, run the unchanged suite against that loopback server:
+In a second terminal, run both halves of the suite against that server. Each command starts a fresh browser process, which is useful if Edge closes during a long run.
 
 ```powershell
 $env:PLAYWRIGHT_CHANNEL = 'msedge'
-$env:PLAYWRIGHT_BASE_URL = 'http://127.0.0.1:4173'
-npm run test:e2e
+$env:PLAYWRIGHT_BASE_URL = 'http://127.0.0.1:4289'
+npm run test:e2e -- --workers=1 --shard=1/2
+npm run test:e2e -- --workers=1 --shard=2/2
 Remove-Item Env:PLAYWRIGHT_BASE_URL
 ```
 
-Stop the server with Ctrl+C after testing. This fallback preserves every assertion; CI verified the automatic build/server flow independently.
+Stop the server with Ctrl+C after testing.
