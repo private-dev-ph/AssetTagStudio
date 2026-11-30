@@ -2,11 +2,13 @@
 
 ## Local browser verification
 
+The verified branch was merged into local `feature-expansion` at `d9e0ece` without conflicts. Its merge tree matches the tested feature tip `6f985cb`. Local `main` remains at `83baf4d`. All work after `c527bc6` is local. Run `git rev-parse feature-expansion` for the tip including the verification record.
+
 `stabilize-local-browser-checks` starts at `feature-expansion` commit `c527bc6`. The first full Windows Edge run against the existing server on port 4173 passed 70 of 79 cases. Some browser requests failed with `EADDRINUSE`. Ten affected or related cases passed on the same production build with a fresh loopback server and one worker. Commit `d831b97` allows a dedicated `PLAYWRIGHT_PORT` for a local run and gives the production build more time to start. The [local test instructions](../deployment.md) include the PowerShell command.
 
 The footer also had a reproducible layout defect. DejaVu Sans wrapped at 240px and 256px with the old width estimate. Commit `b377e6a` measures the rendered sentences and sets the largest fitting font size within the existing accessibility limits. Local production checks with DejaVu Sans and Liberation Sans Bold fit each sentence on one line at 240px, 256px and 320px. The browser regression test uses letter spacing to exercise the same behavior independently of installed fonts.
 
-`npm test` passed all 201 tests in 26 files. Type checking, lint and the production build passed. Vite reported its existing bundle-size advisory. A one-worker production run on port 4287 passed 78/79. Edge closed while opening a context for the ID guidance case, before its first assertion. Against the same build on port 4289, two fresh Edge sessions ran all 79 cases with zero retries, passing 39/39 in 4.2 minutes and 40/40 in 4.6 minutes. The ID guidance case exercised overwrite protection and generated all three expected IDs. Commit `486c4b7` documents the commands. These fixes have been verified on Windows Edge. Ubuntu Chromium verification remains outstanding. Integrate into local `feature-expansion` only.
+`npm test` passed all 201 tests in 26 files. Type checking, lint and the production build passed. Vite reported its existing bundle-size advisory. A one-worker production run on port 4287 passed 78/79. Edge closed while opening a context for the ID guidance case, before its first assertion. Against the same build on port 4289, two fresh Edge sessions ran all 79 cases with zero retries, passing 39/39 in 4.2 minutes and 40/40 in 4.6 minutes. The ID guidance case exercised overwrite protection and generated all three expected IDs. Commit `486c4b7` documents the commands. These fixes have been verified on Windows Edge. Ubuntu Chromium verification remains outstanding.
 
 ## Pull request browser regressions
 
