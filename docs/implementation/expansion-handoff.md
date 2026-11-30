@@ -1,5 +1,9 @@
 # Expansion handoff
 
+## Browser tab icon
+
+The icon patch was fast-forwarded into `feature-expansion` at `cd45307` on top of the dependency update `924b805`. The favicon SVG, two PNGs and three ICO frames now come from the same tilted tag as the header. The four browser icon URLs carry a new cache version. All 201 unit tests and both local production Edge branding tests passed with the updated dependencies. The [branding guide](../branding.md) describes how to regenerate the files. The production site receives the artwork when this branch reaches its production branch, `main`.
+
 ## Local browser verification
 
 The verified branch was merged into local `feature-expansion` at `d9e0ece` without conflicts. Its merge tree matches the tested feature tip `6f985cb`. Local `main` remains at `83baf4d`. All work after `c527bc6` is local. Run `git rev-parse feature-expansion` for the tip including the verification record.

@@ -1,5 +1,11 @@
 # Feature expansion checklist
 
+## Browser tab icon
+
+| Feature | Branch | Status | Files | Checkpoint | Tests and integration |
+|---|---|---|---|---|---|
+| Use the header’s tilted hang-tag in browser tabs | update-tab-icon | Complete | index.html, public favicon assets, branding renderer, branding guide and browser tests | cd45307 | Integrated into feature-expansion after 924b805. All 201 unit tests and both production Edge branding tests passed. The tests check the SVG colors and transparency, fallback PNGs and ICO frames. |
+
 ## Local browser verification
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |
