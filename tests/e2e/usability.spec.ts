@@ -163,6 +163,7 @@ test('phone and tablet navigation groups route directly, remember tools, and wor
     await openView(page, 'asset-labels');
     const groups = page.getByRole('navigation', { name: 'Tool groups', exact: true });
     const tools = page.getByRole('navigation', { name: 'Studio tools', exact: true });
+    await page.getByRole('button', { name: 'Show tool dock' }).click();
     await expect(groups).toBeVisible();
     await expect(groups.getByRole('link')).toHaveText(['Favorites', 'Create', 'Data', 'Design', 'Tools']);
     const groupBox = (await groups.boundingBox())!;
@@ -182,6 +183,7 @@ test('phone and tablet navigation groups route directly, remember tools, and wor
     await expect(groups.getByRole('link', { name: 'Data', exact: true })).toHaveAttribute('aria-current', 'true');
     await tools.getByRole('link', { name: 'Serial tools', exact: true }).click();
     await expect(page).toHaveURL(/#\/serial-tools$/);
+    await page.getByRole('button', { name: 'Show tool dock' }).click();
     await groups.getByRole('link', { name: 'Create', exact: true }).click();
     await expect(page).toHaveURL(/#\/asset-labels$/);
     await groups.getByRole('link', { name: 'Data', exact: true }).click();
@@ -198,6 +200,7 @@ test('phone and tablet navigation groups route directly, remember tools, and wor
 
     // Direct hashes select their group, and browser history restores the prior route/group.
     await page.goto('/#/fieldlens');
+    await page.getByRole('button', { name: 'Show tool dock' }).click();
     await expect(groups.getByRole('link', { name: 'Tools', exact: true })).toHaveAttribute('aria-current', 'true');
     await expect(tools.getByRole('link', { name: 'FieldLens export', exact: true })).toHaveAttribute('aria-current', 'page');
     await page.goBack();
@@ -206,16 +209,37 @@ test('phone and tablet navigation groups route directly, remember tools, and wor
   }
 });
 
-test('mobile footer content clears the fixed tool-group landmark', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await openView(page, 'asset-labels');
-  const groups = page.getByRole('navigation', { name: 'Tool groups', exact: true });
-  await page.evaluate(() => { document.documentElement.scrollTop = document.documentElement.scrollHeight; });
-  await expect(page.getByRole('link', { name: 'Apache License 2.0' })).toBeInViewport();
-  const groupBox = (await groups.boundingBox())!;
-  const footerLink = page.getByRole('link', { name: 'Apache License 2.0' });
-  const footerBox = (await footerLink.boundingBox())!;
-  expect(footerBox.y + footerBox.height).toBeLessThanOrEqual(groupBox.y);
+test('mobile footer stays compact and links remain usable after minimizing the dock', async ({ page }) => {
+  for (const width of [320, 375, 844]) {
+    await page.setViewportSize({ width, height: 812 });
+    await openView(page, 'asset-labels');
+    await page.getByRole('button', { name: 'Try sample data', exact: true }).click();
+    await page.getByRole('button', { name: 'Show tool dock' }).click();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const dockToggle = page.getByRole('button', { name: 'Hide tool dock' });
+    await expect(dockToggle).toHaveAttribute('aria-expanded', 'true');
+    const footerLink = page.getByRole('link', { name: 'Apache License 2.0' });
+    await expect(footerLink).toBeInViewport();
+    const footerBox = (await footerLink.boundingBox())!;
+    const footerBottom = await page.locator('footer').evaluate(element => element.getBoundingClientRect().bottom);
+    const viewportHeight = await page.evaluate(() => window.innerHeight);
+    expect(footerBottom - (footerBox.y + footerBox.height)).toBeGreaterThanOrEqual(0);
+    expect(footerBottom - (footerBox.y + footerBox.height)).toBeLessThanOrEqual(16);
+    expect(viewportHeight - footerBottom).toBeLessThanOrEqual(100);
+
+    await dockToggle.click();
+    await expect(page.getByRole('button', { name: 'Show tool dock' })).toHaveAttribute('aria-expanded', 'false');
+    const linkHit = await footerLink.evaluate((link, point) => {
+      const hit = document.elementFromPoint(point.x, point.y);
+      return hit === link || link.contains(hit);
+    }, { x: footerBox.x + footerBox.width / 2, y: footerBox.y + footerBox.height / 2 });
+    expect(linkHit).toBe(true);
+    const licenseTab = page.waitForEvent('popup');
+    await footerLink.click();
+    const license = await licenseTab;
+    await expect(license).toHaveURL(/\/LICENSE\.txt$/);
+    await license.close();
+  }
 });
 
 test('ID guidance explains protected populated cells and the blank fixture generates three IDs', async ({ page, request }) => {

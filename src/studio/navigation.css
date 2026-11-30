@@ -39,7 +39,7 @@
     padding: 3px;
   }
 }
-.group-dock { display: none; }
+.floating-tool-dock { display: none; }
 .tool-directory { position: relative; display: grid; gap: 16px; padding-right: 12px; border-right: 1px solid var(--nav-rule); }
 .tool-directory::before {
   content: '';
@@ -91,7 +91,7 @@
 .favorite-shortcuts { display: grid; gap: 2px; margin-bottom: 14px; padding: 0 12px 10px 0; border-right: 1px solid var(--nav-rule); border-bottom: 1px solid var(--nav-rule); }
 .favorite-shortcuts a { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: .8125rem; }
 .favorite-shortcuts a:hover { background: var(--wash); }
-.favorite-shortcuts a[aria-current='page'] { color: var(--accent-dark); font-weight: 700; background: var(--accent-soft); }
+.favorite-shortcuts a[aria-current] { color: var(--accent-dark); font-weight: 700; background: var(--accent-soft); }
 .favorite-shortcuts a > svg { width: 18px; height: 18px; flex: 0 0 18px; color: var(--nav-muted); }
 .favorite-shortcuts .favorite-shortcuts-all { min-height: 34px; padding-left: 12px; color: var(--accent-dark); font-weight: 700; }
 .tool-nav a:focus-visible, .page-help:focus-visible {
@@ -119,8 +119,7 @@
 .site-footer nav a { display: inline-flex; min-height: 44px; align-items: center; font-size: 12px; }
 
 @media (max-width: 1099px) {
-  :root { --dock-clearance: calc(6rem + env(safe-area-inset-bottom, 0px)); scroll-padding-bottom: var(--dock-clearance); }
-  .app-shell { padding-bottom: var(--dock-clearance); }
+  :root { --dock-clearance: calc(8px + env(safe-area-inset-bottom, 0px)); scroll-padding-bottom: var(--dock-clearance); }
   .studio-layout { display: block; }
   .tool-nav { margin-bottom: 20px; }
   .tool-directory { padding: 0; border: 0; }
@@ -151,45 +150,111 @@
     border-color: var(--accent);
     box-shadow: inset 0 -2px var(--accent);
   }
-  .group-dock {
+  .floating-tool-dock {
     position: fixed;
-    z-index: 5;
-    inset-inline: 12px;
+    z-index: 20;
+    inset-inline: auto 12px;
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    width: min(calc(100vw - 24px), 26rem);
+    pointer-events: none;
+  }
+  .dock-tab {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 92px;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--nav-rule);
+    border-radius: 999px;
+    color: var(--ink);
+    background: var(--surface);
+    box-shadow: 0 5px 22px rgb(13 40 34 / 20%);
+    font-size: .8125rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dock-tab > svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    color: var(--accent-dark);
+    transition: transform 220ms cubic-bezier(.22, .85, .25, 1);
+  }
+  .floating-tool-dock[data-open='true'] .dock-tab > svg { transform: rotate(180deg); }
+  .dock-tab:hover { border-color: var(--accent); background: var(--wash); }
+  .dock-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .group-dock {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(100% + 8px);
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    max-width: 28rem;
-    margin-inline: auto;
-    padding: 5px;
+    padding: 14px 6px 6px;
     border: 1px solid var(--nav-rule);
-    border-radius: 20px;
+    border-radius: 22px;
     background: var(--surface);
-    box-shadow: 0 4px 20px rgb(13 40 34 / 18%);
+    box-shadow: 0 8px 28px rgb(13 40 34 / 20%);
     isolation: isolate;
+    overflow: visible;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px) scale(.98);
+    transform-origin: bottom center;
+    pointer-events: none;
+    transition: opacity 180ms ease, transform 220ms cubic-bezier(.22, .85, .25, 1), visibility 0s linear 220ms;
   }
-  .group-dock::before {
-    content: '';
+  .floating-tool-dock[data-open='true'] .group-dock {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+  .dock-indicator {
     position: absolute;
-    z-index: -1;
-    inset-block: 5px;
-    left: 5px;
-    width: calc((100% - 10px) / 5);
-    border-radius: 14px;
-    background: var(--accent-soft);
-    transform: translateX(var(--dock-offset, 0%));
+    z-index: 0;
+    top: -22px;
+    left: calc(6px + (100% - 12px) * var(--dock-cell-center, .1));
+    transform: translateX(-50%);
+    width: 84px;
+    height: 63px;
+    overflow: visible;
+    pointer-events: none;
+    transition: left 420ms var(--settle, cubic-bezier(.22, .85, .25, 1));
   }
-  .group-dock[data-active='Create'] { --dock-offset: 100%; }
-  .group-dock[data-active='Data'] { --dock-offset: 200%; }
-  .group-dock[data-active='Design'] { --dock-offset: 300%; }
-  .group-dock[data-active='Tools'] { --dock-offset: 400%; }
+  .group-dock[data-active='Create'] { --dock-cell-center: .3; }
+  .group-dock[data-active='Data'] { --dock-cell-center: .5; }
+  .group-dock[data-active='Design'] { --dock-cell-center: .7; }
+  .group-dock[data-active='Tools'] { --dock-cell-center: .9; }
+  .dock-crest { fill: var(--surface); filter: drop-shadow(0 -1px 0 var(--nav-rule)); }
+  .dock-dot {
+    fill: var(--accent);
+    stroke: var(--surface);
+    stroke-width: 5px;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
   .group-dock a {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 3px;
     min-height: 52px;
-    padding: 4px;
+    padding: 4px 2px;
     border-radius: 14px;
     color: var(--nav-muted);
     font-size: .75rem;
@@ -199,6 +264,17 @@
   }
   .group-dock a[aria-current] { color: var(--accent-dark); font-weight: 750; }
   .group-dock a:focus-visible { outline-offset: -2px; }
+  .group-dock a > span { white-space: nowrap; }
+  .group-dock a > svg {
+    position: relative;
+    z-index: 1;
+    transition: transform 420ms var(--settle, cubic-bezier(.22, .85, .25, 1)), color 90ms ease-out;
+  }
+  .group-dock a[aria-current] > svg {
+    color: var(--surface);
+    transform: translateY(-24px) scale(1.12);
+    transition-delay: 0ms, 180ms;
+  }
   .tool-nav-group[data-current='true']:not(.tool-nav-favorites) a { position: relative; z-index: 1; border-color: transparent; background: transparent; box-shadow: none; }
   .tool-nav-group[data-current='true']:not(.tool-nav-favorites) a[aria-current='page'] { color: var(--accent-dark); }
 }
@@ -208,12 +284,15 @@
   .tool-nav-group a > span { text-wrap: balance; }
 }
 @media (max-width: 1099px) and (max-height: 460px) {
-  :root { --dock-clearance: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
-  .group-dock a { min-height: 44px; gap: 1px; font-size: .625rem; }
-  .group-dock svg { width: 18px; height: 18px; }
+  .group-dock a { min-height: 48px; gap: 1px; font-size: .625rem; }
+  .group-dock a > svg { width: 18px; height: 18px; }
 }
 @media (forced-colors: active) {
   .tool-nav a[aria-current] { border: 2px solid Highlight; }
+  .dock-tab { border: 1px solid ButtonText; color: ButtonText; }
+  .group-dock { border-color: ButtonText; }
+  .dock-crest { fill: Canvas; }
+  .dock-dot { fill: Highlight; stroke: Canvas; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -239,9 +318,7 @@
   .tool-nav-group a[aria-current='page'] > svg { animation: tool-settle 320ms var(--settle); }
   .tool-heading { animation: heading-arrive 280ms var(--settle); }
   @media (max-width: 1099px) {
-    .group-dock::before { transition: transform 320ms var(--settle); }
     .tool-nav-group[data-current='true']:not(.tool-nav-favorites)::before { transition: transform 320ms var(--settle); }
-    .group-dock a[aria-current] > svg { animation: tool-settle 320ms var(--settle); }
     .tool-nav-group[data-current='true'] { animation: heading-arrive 260ms var(--settle); }
   }
 }
@@ -256,4 +333,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .app-shell .primary-button:hover:not(:disabled) { transform: none; }
+  .group-dock, .dock-indicator, .group-dock a > svg, .dock-tab > svg { transition: none; animation: none !important; }
 }

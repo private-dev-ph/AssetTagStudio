@@ -48,7 +48,9 @@ The `feature-expansion` branch adds the twelve tools below. Verification runs lo
 
 Select the star beside a tool’s title to save it to **Favorites**, the first destination in the mobile dock and desktop sidebar. Favorites are saved in this browser. The desktop sidebar also gives one-click access to up to three saved tools.
 
-Create, Data, Design and Tools share one in-memory dataset. On phones and smaller tablets, tap a group in the bottom dock to return to its last tool. The links above the workspace open other tools in that group. Hover over a help button for a quick explanation, or click or tap to keep it open. Escape or a click outside dismisses it.
+Create, Data, Design and Tools share one in-memory dataset. On phones and smaller tablets, scroll down or tap **Tool dock** at the bottom of the screen to see the groups. Choose a group to return to its last tool. Tap the workspace, tap the dock tab again, or press Escape to tuck the groups away. The links above the workspace open other tools in the current group.
+
+Hover over a help button for a quick explanation, or click or tap to keep it open. Escape or a click outside dismisses it.
 
 Settings libraries use IndexedDB. Imported rows and undo history remain in memory. Changes require explicit Apply. Separate Apply and Export actions preserve the chosen print settings.
 

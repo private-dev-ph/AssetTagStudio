@@ -1,5 +1,11 @@
 # Feature expansion checklist
 
+## Floating mobile navigation
+
+| Feature | Branch | Status | Files | Checkpoint | Tests and integration |
+|---|---|---|---|---|---|
+| Fixed dock tab, elastic indicator and compact footer | collapsible-tool-dock | Testing | FloatingToolDock, ToolNavigation, navigation.css, workspace-shell.css, browser tests | Based on d9008a2 | Local touch and geometry checks passed across four sizes. Production browser suite running. |
+
 ## Favorites and workspace interactions
 
 | Feature | Branch | Status | Scope | Checkpoint | Verification and integration |

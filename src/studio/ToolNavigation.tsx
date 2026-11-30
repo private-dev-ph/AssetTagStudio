@@ -1,9 +1,19 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import type { StudioView } from './contracts';
 import { NAVIGATION, type ToolGroup } from './workspace';
 import { ToolIcon } from './ToolIcon';
+import { FloatingToolDock } from './FloatingToolDock';
 
 const itemByView = new Map(NAVIGATION.flatMap(group => group.items).map(item => [item.view, item]));
+
+const dockQuery = '(max-width: 1099px)';
+const usesToolDock = () => window.matchMedia(dockQuery).matches;
+
+function subscribeToDockWidth(notify: () => void) {
+  const media = window.matchMedia(dockQuery);
+  media.addEventListener('change', notify);
+  return () => media.removeEventListener('change', notify);
+}
 
 const groupIcons: Record<ToolGroup, ReactNode> = {
   Favorites: <><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" /></>,
@@ -15,13 +25,14 @@ const groupIcons: Record<ToolGroup, ReactNode> = {
 
 function revealToolStrip(event: MouseEvent<HTMLAnchorElement>) {
   if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
-    && window.matchMedia('(max-width: 1099px)').matches) {
+    && usesToolDock()) {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 }
 
 export function ToolNavigation({ view, favorites }: { view: StudioView; favorites: readonly StudioView[] }) {
   const active = NAVIGATION.find(group => group.items.some(item => item.view === view))!;
+  const narrow = useSyncExternalStore(subscribeToDockWidth, usesToolDock);
   const [recent, setRecent] = useState<Partial<Record<ToolGroup, StudioView>>>({});
   if (recent[active.group] !== view) setRecent({ ...recent, [active.group]: view });
 
@@ -58,7 +69,7 @@ export function ToolNavigation({ view, favorites }: { view: StudioView; favorite
   } as CSSProperties;
 
   return <div className="tool-nav">
-    <nav className="group-dock" aria-label="Tool groups" data-active={active.group}>
+    {narrow && <FloatingToolDock group={active.group}>
       {NAVIGATION.map(({ group, items }) => {
         const target = group === 'Favorites' ? 'favorites' : recent[group] ?? items[0].view;
         return <a key={group} href={`#/${target}`}
@@ -67,7 +78,7 @@ export function ToolNavigation({ view, favorites }: { view: StudioView; favorite
           <span>{group}</span>
         </a>;
       })}
-    </nav>
+    </FloatingToolDock>}
     {favorites.length > 0 && <nav className="favorite-shortcuts" aria-label="Favorite shortcuts">
       <a className="favorite-shortcuts-all" href="#/favorites" aria-current={view === 'favorites' ? 'page' : undefined} onClick={revealToolStrip}><ToolIcon view="favorites" /><span>Favorites</span></a>
       {favorites.slice(0, 3).map(favorite => {
