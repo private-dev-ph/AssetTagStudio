@@ -1,5 +1,11 @@
 # Feature expansion checklist
 
+## Feature showcase recordings
+
+| Feature | Branch | Status | Files | Checkpoint | Tests and integration |
+|---|---|---|---|---|---|
+| Record every tool and matched desktop/mobile walkthroughs | record-feature-showcase | Ready to merge | scripts/showcase, scripts/record-showcase.mjs, docs/media, README and portfolio-showcase.json | e31524e → df9da90 | All 19 APNGs and both MP4s decoded. All 201 unit cases, 7 targeted browser cases, build and portfolio contract passed. Full browser suite in progress. |
+
 ## Coarse Matrix branding
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |

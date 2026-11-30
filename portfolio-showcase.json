@@ -11,58 +11,87 @@
   },
   "images": [
     {
-      "src": "docs/media/workspace.png",
-      "alt": "AssetTag Studio workspace with imported inventory, a label editor and A4 sheet preview",
-      "caption": "Configure labels and page layout beside the imported inventory."
+      "src": "docs/media/walkthroughs/desktop-poster.png",
+      "alt": "Desktop workspace displaying the eight sample assets used in both recordings",
+      "caption": "Sample inventory in the local feature-expansion build."
+    },
+    {
+      "src": "docs/media/walkthroughs/desktop.apng",
+      "alt": "The desktop editor turns eight sample assets into a sheet of Code 128 labels and a print manifest",
+      "caption": "From sample inventory to a one-page PDF."
     }
   ],
   "sections": [
-    { "type": "problemPurpose" },
     {
-      "type": "image",
-      "title": "From inventory to printable labels",
-      "summary": "The recorded demo uses synthetic inventory and shows the import, label configuration, sheet preview and PDF workflow.",
-      "image": {
-        "src": "docs/media/demo.gif",
-        "alt": "Animated walkthrough of importing synthetic assets and configuring printable QR labels",
-        "caption": "A 9.6-second demonstration of the browser-local workflow."
-      }
+      "type": "problemPurpose"
     },
-    { "type": "keyFeatures" },
     {
       "type": "carousel",
-      "title": "Workspace and output modes",
-      "summary": "QR and Code 128 labels, theme options and a responsive workspace.",
+      "title": "One inventory on desktop and mobile",
+      "summary": "The local feature-expansion build takes the same eight sample assets through Code 128 layout, A4 export and the completed print manifest on both screens.",
       "autoPlay": false,
       "images": [
         {
-          "src": "docs/media/workspace.png",
-          "alt": "QR label editor and printable A4 sheet preview",
-          "caption": "Structured QR labels with physical page dimensions."
+          "src": "docs/media/walkthroughs/desktop.apng",
+          "alt": "Eight sample assets become a one-page barcode PDF in the desktop workspace",
+          "caption": "Desktop · 1280 × 800 · editor, print sheet and manifest."
         },
         {
-          "src": "docs/media/barcode.png",
-          "alt": "Code 128 label preview with human-readable barcode text",
-          "caption": "Code 128 output for printable ASCII identifiers."
-        },
-        {
-          "src": "docs/media/dark-workspace.png",
-          "alt": "AssetTag Studio inventory and label workspace in dark theme",
-          "caption": "Dark theme with the same import and export workflow."
-        },
-        {
-          "src": "docs/media/mobile-workspace.png",
-          "alt": "AssetTag Studio workspace arranged for a narrow mobile screen",
-          "caption": "Responsive controls and bounded previews on smaller screens."
+          "src": "docs/media/walkthroughs/mobile.apng",
+          "alt": "The same sample inventory becomes the same PDF using the phone layout and floating tool dock",
+          "caption": "Mobile · 390 × 844 · the same sample rows and print settings."
         }
       ]
     },
-    { "type": "techStack" },
-    { "type": "role" },
-    { "type": "technicalHighlights" },
-    { "type": "challenges" },
-    { "type": "results" },
-    { "type": "lessons" }
+    {
+      "type": "keyFeatures"
+    },
+    {
+      "type": "carousel",
+      "title": "Inside the expansion tools",
+      "summary": "Selected workflows captured directly from the local app using synthetic inventory.",
+      "autoPlay": false,
+      "images": [
+        {
+          "src": "docs/media/features/data-health.apng",
+          "alt": "Data Health reviews inventory issues and previews a cleanup",
+          "caption": "Check a dataset before printing."
+        },
+        {
+          "src": "docs/media/features/cable-labels.apng",
+          "alt": "Cable labels built from the sample endpoint and port inventory",
+          "caption": "Map the two ends of a cable and inspect the label."
+        },
+        {
+          "src": "docs/media/features/favorites.apng",
+          "alt": "Two tools saved with their stars and opened from Favorites",
+          "caption": "Switch between saved tools without leaving Favorites."
+        },
+        {
+          "src": "docs/media/features/navigation.apng",
+          "alt": "The mobile tool dock opens, switches groups and collapses",
+          "caption": "Use the dock to move between tool groups."
+        }
+      ]
+    },
+    {
+      "type": "techStack"
+    },
+    {
+      "type": "role"
+    },
+    {
+      "type": "technicalHighlights"
+    },
+    {
+      "type": "challenges"
+    },
+    {
+      "type": "results"
+    },
+    {
+      "type": "lessons"
+    }
   ],
   "problem": "Equipment inventories already live in spreadsheets, but producing consistent physical labels often means copying identifiers into separate tools, guessing print dimensions or sending inventory to remote services.",
   "purpose": "Create a focused, account-free utility for importing inventory, designing QR or barcode labels and exporting physically sized PDF sheets without uploading spreadsheet values.",
@@ -73,7 +102,8 @@
     "Configure label fields, ordering, prefixes, typography, dimensions, padding and borders.",
     "Arrange labels on A4, Letter, A5 or custom pages with millimeter/inch inputs, margins and gaps.",
     "Export multi-page PDFs with progress and cancellation; preview only a bounded subset of labels.",
-    "Use light/dark themes and remembered preferences while imported row values stay in memory."
+    "Use light/dark themes and remembered preferences while imported row values stay in memory.",
+    "The expansion adds data cleanup and serial tools, label templates, cable and location layouts, printer profiles, manifests, FieldLens export and saved-tool navigation."
   ],
   "techStack": [
     "React", "TypeScript", "Vite", "Papa Parse", "SheetJS", "qrcode", "JsBarcode", "pdf-lib",
@@ -108,9 +138,9 @@
   ],
   "resultsImpact": [
     "Deployed an account-free static application at tagstudio.zachcodes.dev with no backend or inventory upload API.",
-    "Verified 100 unit tests, including 36 synthetic sample-pack checks; the production browser suite has 16 passing scenarios in local Edge, CI Chromium and hosted Edge verification.",
+    "The deployed MVP passed 100 unit tests and 16 browser scenarios. The local expansion passed 201 unit tests, including coverage for every recorded tool and both walkthroughs.",
     "Verified a complete 834-page PDF from 20,000 repeated labels with the standard A4 layout; this is not a benchmark for 20,000 unique labels.",
-    "Provided a 30-file synthetic test pack, production screenshots, a 9.6-second demo and an 11-page A4 sample PDF containing 245 invented assets.",
+    "Recorded the sample inventory workflow on desktop and mobile. A separate 11-page A4 sample PDF contains 245 synthetic assets.",
     "Preserved the privacy boundary with request/storage checks, constrained input/rendering paths and verified live security headers."
   ],
   "lessonsLearned": [
@@ -118,6 +148,6 @@
     "Import acceptance and renderability are different boundaries: a valid spreadsheet cell may still be too long or dense for a printable label.",
     "Hosting defaults need verification too; analytics injection can originate outside application source.",
     "Repeated-label stress tests benefit from caching and must not be presented as evidence for equally sized unique-label workloads.",
-    "A small structured editor and static deployment keep the product focused and maintainable; named templates, extra code formats and printer profiles can follow measured user needs."
+    "A shared dataset lets users move between the editor, specialized label tools and exports while retaining their selection."
   ]
 }
