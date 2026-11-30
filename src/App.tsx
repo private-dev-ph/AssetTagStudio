@@ -318,7 +318,9 @@ function App() {
   return <div className="app-shell">
     <button type="button" className="skip-tools" onClick={() => workspace.current?.focus()}>Skip to workspace</button>
     <header className="topbar">
-      <a className="brand" href="#top" aria-label="AssetTag Studio home"><span className="brand-mark" aria-hidden="true" /><span>AssetTag <b>Studio</b></span></a>
+      <a className="brand" href="#top" aria-label="AssetTag Studio home">
+        <img src="/branding/assettag-logo-tag-horizontal.svg" alt="" width="400" height="72" />
+      </a>
       <div className="topbar-actions">
         <button className="icon-button" aria-label={`Switch to ${preferences.theme === 'light' ? 'dark' : 'light'} theme`} onClick={() => setPreferences((value) => ({ ...value, theme: value.theme === 'light' ? 'dark' : 'light' }))}>
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">

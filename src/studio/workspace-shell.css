@@ -6,6 +6,20 @@
   padding-bottom: 0;
 }
 .app-shell > .topbar, .app-shell > .site-footer { flex: none; }
+.brand {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 0;
+}
+.brand img {
+  display: block;
+  width: clamp(148px, 40vw, 202px);
+  max-width: 100%;
+  height: auto;
+  color-scheme: light;
+}
+:root[data-theme='dark'] .brand img { color-scheme: dark; }
 .app-shell > .studio-layout { width: 100%; flex: 1 0 auto; }
 .site-footer { margin-top: auto; container-type: inline-size; }
 .site-footer .footer-privacy {

@@ -1,5 +1,11 @@
 # Feature expansion checklist
 
+## Coarse Matrix branding
+
+| Feature | Branch | Status | Files | Checkpoint | Tests and integration |
+|---|---|---|---|---|---|
+| Adopt the Coarse Matrix artwork and hang-tag header | adopt-coarse-matrix-brand | Ready to merge | public/branding, header, metadata, README, portfolio-showcase.json and docs/media | d06baef | Eight canonical assets compared with the supplied ZIP. Desktop and mobile header pixels checked in both themes. Five screenshots, the six-frame demo and the portfolio loader verified. Production Edge passed 77/78 initially and the revised inspector image-injection assertion passed its rerun. |
+
 ## Help message placement
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |

@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 const root = path.resolve('dist');
-const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.csv':'text/csv; charset=utf-8','.png':'image/png','.svg':'image/svg+xml'};
+const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.csv':'text/csv; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon'};
 const policy = fs.readFileSync(path.join(root,'_headers'),'utf8').split('\n').filter(line => line.startsWith('  ') && !line.includes('Cache-Control')).map(line => { const colon = line.indexOf(':'); return [line.slice(0,colon).trim(),line.slice(colon+1).trim()]; });
 http.createServer((req,res)=>{
   let pathname;

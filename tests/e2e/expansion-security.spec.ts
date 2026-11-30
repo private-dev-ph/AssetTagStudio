@@ -81,6 +81,9 @@ test('pasted unsafe content is displayed as text and never opened or executed', 
   const popups: Page[] = [];
   page.on('popup', popup => popups.push(popup));
   await page.goto('/#/code-inspector');
+  await expect(page.getByRole('heading', { name: 'Code Inspector' })).toBeVisible();
+  const imageSources = () => page.locator('img').evaluateAll(images => images.map(image => image.getAttribute('src')));
+  const initialImages = await imageSources();
   const content = 'javascript:alert(1) <img src=x onerror=alert(2)>';
   await page.getByLabel('Inspector content').fill(content);
   await page.getByRole('button', { name: 'Analyze pasted content' }).click();
@@ -89,7 +92,7 @@ test('pasted unsafe content is displayed as text and never opened or executed', 
   expect(popups).toHaveLength(0);
   expect(pageErrors).toEqual([]);
   expect(requests.some(url => /javascript:|src=x|onerror/i.test(url))).toBe(false);
-  expect(await page.locator('img').count()).toBe(0);
+  expect(await imageSources()).toEqual(initialImages);
 });
 
 test('camera denial is reported using a mocked browser permission failure', async ({ page }) => {
