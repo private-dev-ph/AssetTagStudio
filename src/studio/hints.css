@@ -1,37 +1,36 @@
 .hint-panel {
-  --hint-duration: 300ms;
-  --hint-ease: cubic-bezier(.35, .1, .25, 1);
-  display: grid;
-  grid-template-rows: 0fr;
-  max-width: 72ch;
-  margin-block: 0;
-  overflow: hidden;
+  --hint-duration: 220ms;
+  --hint-ease: cubic-bezier(.2, .7, .2, 1);
+  position: fixed;
+  z-index: 1000;
+  box-sizing: border-box;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgb(20 40 32 / 18%);
   opacity: 0;
   visibility: hidden;
-  transition: grid-template-rows var(--hint-duration) var(--hint-ease),
-    margin-block var(--hint-duration) var(--hint-ease),
-    opacity 240ms ease-in-out,
+  pointer-events: none;
+  transition: opacity var(--hint-duration) var(--hint-ease),
     visibility 0s linear var(--hint-duration);
 }
 
 .hint-panel.is-open {
-  grid-template-rows: 1fr;
-  margin-block: 8px;
   opacity: 1;
   visibility: visible;
-  transition-delay: 0s, 0s, 0s, 0s;
+  pointer-events: auto;
+  transition-delay: 0s;
 }
 
-.hint-panel-inner {
-  min-height: 0;
-  overflow: hidden;
-}
+.hint-panel-inner { min-width: 0; }
 
 .hint-panel .hint-panel-copy {
   padding: 10px 14px;
-  border-inline-start: 2px solid var(--accent);
   color: var(--ink);
-  background: var(--wash);
+  background: var(--surface);
   overflow-wrap: anywhere;
   font-family: inherit;
   font-size: .8125rem;
@@ -66,7 +65,5 @@
 .help-summary[aria-expanded='true'] { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hint-panel, .hint-panel.is-open {
-    transition: none;
-  }
+  .hint-panel, .hint-panel.is-open { transition: none; }
 }
