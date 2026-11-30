@@ -1,11 +1,10 @@
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import type { StudioView } from './contracts';
-import { NAVIGATION, type ToolGroup } from './workspace';
+import { favoriteHref, NAVIGATION, type ToolGroup } from './workspace';
 import { ToolIcon } from './ToolIcon';
 import { FloatingToolDock } from './FloatingToolDock';
 
 const itemByView = new Map(NAVIGATION.flatMap(group => group.items).map(item => [item.view, item]));
-
 const dockQuery = '(max-width: 1099px)';
 const usesToolDock = () => window.matchMedia(dockQuery).matches;
 
@@ -30,11 +29,12 @@ function revealToolStrip(event: MouseEvent<HTMLAnchorElement>) {
   }
 }
 
-export function ToolNavigation({ view, favorites }: { view: StudioView; favorites: readonly StudioView[] }) {
-  const active = NAVIGATION.find(group => group.items.some(item => item.view === view))!;
+export function ToolNavigation({ view, favorites, inFavorites }: { view: StudioView; favorites: readonly StudioView[]; inFavorites: boolean }) {
+  const activeGroup = inFavorites ? 'Favorites' : NAVIGATION.find(group => group.items.some(item => item.view === view))!.group;
+  const shortcuts = favorites.slice(0, 3);
   const narrow = useSyncExternalStore(subscribeToDockWidth, usesToolDock);
   const [recent, setRecent] = useState<Partial<Record<ToolGroup, StudioView>>>({});
-  if (recent[active.group] !== view) setRecent({ ...recent, [active.group]: view });
+  if (activeGroup !== 'Favorites' && recent[activeGroup] !== view) setRecent({ ...recent, [activeGroup]: view });
 
   const directoryRef = useRef<HTMLElement>(null);
   const [sidebarMarker, setSidebarMarker] = useState({ top: 0, height: 0 });
@@ -61,7 +61,7 @@ export function ToolNavigation({ view, favorites }: { view: StudioView; favorite
       observer.disconnect();
       window.removeEventListener('resize', update);
     };
-  }, [view, favorites.length]);
+  }, [view, favorites.length, inFavorites]);
 
   const directoryStyle = {
     '--sidebar-marker-top': `${sidebarMarker.top}px`,
@@ -69,34 +69,34 @@ export function ToolNavigation({ view, favorites }: { view: StudioView; favorite
   } as CSSProperties;
 
   return <div className="tool-nav">
-    {narrow && <FloatingToolDock group={active.group}>
+    {narrow && <FloatingToolDock group={activeGroup}>
       {NAVIGATION.map(({ group, items }) => {
         const target = group === 'Favorites' ? 'favorites' : recent[group] ?? items[0].view;
         return <a key={group} href={`#/${target}`}
-          aria-current={group === active.group ? 'true' : undefined} onClick={revealToolStrip}>
+          aria-current={group === activeGroup ? 'true' : undefined} onClick={revealToolStrip}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{groupIcons[group]}</svg>
           <span>{group}</span>
         </a>;
       })}
     </FloatingToolDock>}
     {favorites.length > 0 && <nav className="favorite-shortcuts" aria-label="Favorite shortcuts">
-      <a className="favorite-shortcuts-all" href="#/favorites" aria-current={view === 'favorites' ? 'page' : undefined} onClick={revealToolStrip}><ToolIcon view="favorites" /><span>Favorites</span></a>
-      {favorites.slice(0, 3).map(favorite => {
+      <a className="favorite-shortcuts-all" href="#/favorites" aria-current={view === 'favorites' ? 'page' : inFavorites && !shortcuts.includes(view) ? 'location' : undefined} onClick={revealToolStrip}><ToolIcon view="favorites" /><span>Favorites</span></a>
+      {shortcuts.map(favorite => {
         const item = itemByView.get(favorite);
-        return item && <a key={favorite} href={`#/${favorite}`} aria-current={view === favorite ? 'page' : undefined} onClick={revealToolStrip}>
+        return item && <a key={favorite} href={favoriteHref(favorite)} aria-current={inFavorites && view === favorite ? 'page' : undefined} onClick={revealToolStrip}>
           <ToolIcon view={favorite} /><span>{item.title}</span>
         </a>;
       })}
     </nav>}
     <nav className="tool-directory" aria-label="Studio tools" ref={directoryRef} style={directoryStyle}>
       {NAVIGATION.filter(group => !(favorites.length > 0 && group.group === 'Favorites')).map(group => <div className={`tool-nav-group${group.group === 'Favorites' ? ' tool-nav-favorites' : ''}`}
-        key={group.group} data-current={group.group === active.group}
+        key={group.group} data-current={group.group === activeGroup}
         style={{
           '--tool-count': group.items.length,
           '--tool-offset': `${Math.max(0, group.items.findIndex(item => item.view === view) * 100)}%`,
         } as CSSProperties}>
         <p>{group.group}</p>
-        {group.items.map(item => <a key={item.view} href={`#/${item.view}`} aria-current={view === item.view ? 'page' : undefined} onClick={revealToolStrip}>
+        {group.items.map(item => <a key={item.view} href={`#/${item.view}`} aria-current={!inFavorites && view === item.view ? 'page' : undefined} onClick={revealToolStrip}>
           <ToolIcon view={item.view} /><span>{item.title}</span>
         </a>)}
       </div>)}

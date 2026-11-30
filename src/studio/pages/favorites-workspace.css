@@ -1,0 +1,38 @@
+.saved-tool-strip {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  max-width: 100%;
+  margin-bottom: 1rem;
+}
+.saved-tool-strip > div {
+  display: flex;
+  min-width: 0;
+  gap: .25rem;
+  padding: 3px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.saved-tool-strip a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding-inline: .65rem;
+  border-radius: .6rem;
+  color: var(--nav-muted);
+  font-size: .8125rem;
+  text-decoration: none;
+}
+.saved-tool-strip .saved-tool-index {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+.saved-tool-strip svg { width: 1rem; height: 1rem; }
+.saved-tool-strip a:hover { background: var(--wash); }
+.saved-tool-strip a[aria-current] { background: var(--accent-soft); color: var(--accent-dark); font-weight: 700; }
+.saved-tool-strip a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (forced-colors: active) {
+  .saved-tool-strip a[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; }
+}

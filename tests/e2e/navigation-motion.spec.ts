@@ -173,8 +173,8 @@ test('Favorites hub hides the mobile one-item strip and exposes all saved routes
   await expect(page.getByRole('navigation', { name: 'Favorite shortcuts' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Favorite shortcuts' }).locator("a[href='#/favorites']")).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('navigation', { name: 'Studio tools' }).locator("a[href='#/favorites']")).toHaveCount(0);
-  await page.getByRole('navigation', { name: 'Favorite shortcuts' }).locator("a[href='#/codes']").click();
-  await expect(page).toHaveURL(/#\/codes$/);
+  await page.getByRole('navigation', { name: 'Favorite shortcuts' }).locator("a[href='#/favorites/codes']").click();
+  await expect(page).toHaveURL(/#\/favorites\/codes$/);
 });
 
 test('reduced motion disables dock, strip, and desktop sidebar glides', async ({ page }) => {

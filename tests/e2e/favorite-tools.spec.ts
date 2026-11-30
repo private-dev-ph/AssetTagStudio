@@ -15,11 +15,14 @@ test('starred pages sync between tabs, survive reload, and can be removed from t
   await expect(star).toHaveAttribute('aria-pressed', 'true');
   const saved = hub.getByRole('link', { name: 'Cable labels', exact: true });
   await expect(saved).toBeVisible();
+  await expect(saved).toHaveAttribute('href', '#/favorites/cable-labels');
   await page.reload();
   await expect(saved).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Favorite shortcuts' }).getByRole('link', { name: 'Cable labels' })).toBeVisible();
+  const shortcut = page.getByRole('navigation', { name: 'Favorite shortcuts' }).getByRole('link', { name: 'Cable labels' });
+  await expect(shortcut).toBeVisible();
+  await expect(shortcut).toHaveAttribute('href', '#/favorites/cable-labels');
   await saved.click();
-  await expect(page).toHaveURL(/#\/cable-labels$/);
+  await expect(page).toHaveURL(/#\/favorites\/cable-labels$/);
   await expect(page.getByRole('button', { name: 'Favorite Cable labels', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.goBack();
   const remove = hub.getByRole('button', { name: 'Remove Cable labels from Favorites' });
