@@ -27,7 +27,8 @@
   flex-wrap: wrap;
   justify-content: center;
   column-gap: .4em;
-  font-size: clamp(.625rem, 5.9cqi, .75rem);
+  /* Keep each sentence intact with wider system fallbacks (for example Arial on Linux). */
+  font-size: clamp(.625rem, 5.5cqi, .75rem);
   text-align: center;
 }
 .site-footer .footer-privacy > span { min-width: 0; text-wrap: balance; }
