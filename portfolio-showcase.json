@@ -111,43 +111,40 @@
   ],
   "role": "Product scoping and end-to-end delivery across the browser-local architecture, spreadsheet import, label editor, rendering/layout engine, PDF generation, verification, documentation and deployment.",
   "technicalHighlights": [
-    "Normalize CSV and Excel into a generic string-valued dataset, preserving leading zeroes and supporting arbitrary column names.",
-    "Parse in a module worker with cancellation, a deadline, input quotas and structural ZIP/CFB validation before opening Excel files.",
-    "Use millimeters as the canonical layout unit and share canvas rendering between preview and physically positioned PDF labels.",
-    "Validate QR module density, quiet zones, Code 128 character/width bounds and text fit before producing output.",
-    "Bound DOM previews and render caches, yield between export batches and release decoded PDF image channels promptly.",
-    "Keep runtime processing on the device, persist only permitted preferences and enforce static security headers."
+    "CSV and Excel imports keep identifiers as text. A serial displayed as 0042 in the spreadsheet can carry those same four characters into a barcode.",
+    "One renderer draws the label you see in the editor and the image placed in the PDF. It checks that the code and its surrounding blank space fit, then the sheet layout positions each label in millimeters.",
+    "The expansion tools share one selection. I can clean serials, fill blank asset IDs and switch to label design with the same rows still selected. Applying a cleanup creates an undo point.",
+    "Each PDF export captures the selected rows, encoded values and sheet positions together. The print manifest can identify the asset assigned to a particular page, row and column even after the inventory is edited."
   ],
   "challengesAndSolutions": [
     {
-      "challenge": "Different spreadsheet formats, malformed workbooks and stale asynchronous imports could produce inconsistent or excessive parser work.",
-      "solution": "Use one normalization contract, worker lifecycle/generation guards, readable diagnostics and file/row/column/cell/archive bounds."
+      "challenge": "Turning off the QR code on a mirrored cable wrap could leave what looked like a single line. The dividing line was visible, but the endpoint text had disappeared.",
+      "solution": "I traced the missing text to the renderer's ink color. It now sets black ink explicitly and draws two complete panels on one label, rotating the second 180 degrees so the markings can be read from either direction."
     },
     {
-      "challenge": "Preview appearance alone does not guarantee that PDF labels have the right dimensions or scannable codes.",
-      "solution": "Calculate layout in millimeters, share the label renderer, preserve code quiet zones and validate actual PDF page dimensions and QR decoding in browser tests. Physical printer/scanner calibration remains a separate hardware check."
+      "challenge": "With a large inventory selected, Serial Tools asked the user to preview at most 2,000 rows. The interface gave them no way to choose which 2,000 to work on.",
+      "solution": "I added a starting row, a batch size and controls to move between batches. Users can review the proposed changes, apply them to that batch and continue with the rest of their original selection."
     },
     {
-      "challenge": "Large PDF batches can retain decoded image memory and freeze the interface.",
-      "solution": "Embed PDF images promptly, bound caches/previews, yield between batches and offer cancellation. Repeated-label boundary exports are verified; large unique-label export performance remains device-dependent and unbenchmarked."
+      "challenge": "Assembling a large PDF kept decoded label images in memory longer than necessary. Repeated copies of the same label also cost time to render.",
+      "solution": "I embedded each new image as the PDF was built, reused matching labels and gave the browser time between batches to update progress and respond to Cancel."
     },
     {
-      "challenge": "The custom hostname inherited a zone-wide Cloudflare analytics injection despite the app having no telemetry code.",
-      "solution": "Add a hostname-scoped Disable RUM rule and rerun hosted network/privacy tests while leaving the main portfolio's analytics intact."
+      "challenge": "The app processed inventory locally, yet its custom domain inherited an analytics script from the hosting account.",
+      "solution": "I traced the script to a Cloudflare setting shared with my portfolio and disabled analytics specifically for the label studio's hostname."
     }
   ],
   "resultsImpact": [
-    "Deployed an account-free static application at tagstudio.zachcodes.dev with no backend or inventory upload API.",
-    "The deployed MVP passed 100 unit tests and 16 browser scenarios. The local expansion passed 201 unit tests, including coverage for every recorded tool and both walkthroughs.",
-    "Verified a complete 834-page PDF from 20,000 repeated labels with the standard A4 layout; this is not a benchmark for 20,000 unique labels.",
-    "Recorded the sample inventory workflow on desktop and mobile. A separate 11-page A4 sample PDF contains 245 synthetic assets.",
-    "Preserved the privacy boundary with request/storage checks, constrained input/rendering paths and verified live security headers."
+    "Deployed an account-free static application with no backend or inventory upload API. Free to use for everyone.",
+    "Helped me and others produce labels for our own inventory.",
+    "Reduced the time and effort needed to produce consistent physical labels from existing spreadsheets.",
+    "Removed the need for paid or proprietary label services, allowing users to keep their data private and on-device.",
+    "Provided a solution that maintains user privacy and data control, ensuring that sensitive information remains on the user's device.",
+    "With the expansion, I can give someone a reusable label template without sharing the inventory I used to design it. They can map their own column names and keep the same layout."
   ],
   "lessonsLearned": [
-    "A shared data and rendering contract reduces differences between imported formats, previews and exported output.",
-    "Import acceptance and renderability are different boundaries: a valid spreadsheet cell may still be too long or dense for a printable label.",
-    "Hosting defaults need verification too; analytics injection can originate outside application source.",
-    "Repeated-label stress tests benefit from caching and must not be presented as evidence for equally sized unique-label workloads.",
-    "A shared dataset lets users move between the editor, specialized label tools and exports while retaining their selection."
+    "I learned how easily a safe default can look like a broken tool. The ID generator correctly skipped populated IDs, but seeing “0 IDs” gave people little to act on. Showing how many selected cells are blank explains when generation will help.",
+    "A preview can show where a label belongs on the sheet. Finding where a particular printer actually puts it takes a physical reference. That led me to add a calibration sheet with a ruler and crosshairs, plus named profiles for keeping each printer's correction.",
+    "Favorites only became useful as a workspace when opening a saved tool kept its siblings within reach. Keeping people inside Favorites lets them move between their regular tools in the order they work."
   ]
 }
