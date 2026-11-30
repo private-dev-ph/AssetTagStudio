@@ -1,12 +1,33 @@
-import { ChangeEvent, DragEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { DragEvent, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dataset, LabelField, LabelTemplate, PageSettings } from './types';
 import { inspectFile, readSheet } from './features/import/client';
 import { validateIdentifiers } from './features/import/normalize';
 import { calculateLayout, inchesToMm, mmToInches } from './features/layout/pageLayout';
 import { renderLabel, validateTemplate } from './features/labels/renderer';
-import { generatePdf } from './features/export/pdf';
+import { generatePrintJobPdf } from './features/export/pdf';
 import { loadPreferences, savePreferences, type Preferences } from './features/preferences/store';
+import { UndoHistory } from './core/dataset';
+import { downloadFile } from './core/download';
+import { createPrintJob, type PrintJob } from './core/printJob';
+import type { StudioPageProps, StudioView } from './studio/contracts';
+import { checkTemplateMapping, estimateSnapshot, favoriteHref, routeFromHash, transformedWorkspace, type WorkspaceSnapshot } from './studio/workspace';
+import { FavoritesContext, useFavorites } from './studio/favorites';
+import { FavoritesPage, FavoriteToolStrip } from './studio/pages/FavoritesPage';
+import { useStudioRoute } from './studio/useStudioRoute';
+import { HelpDetails, PageHeading } from './studio/ui';
+import { ToolNavigation } from './studio/ToolNavigation';
+import { PayloadPage } from './studio/pages/PayloadPage';
+import { TemplatesPage } from './studio/pages/TemplatesPage';
+import { InspectorPage } from './studio/pages/InspectorPage';
+import { DataToolsPage } from './studio/pages/DataToolsPage';
+import { SpecialLabelsPage } from './features/specialized-labels/SpecialLabelsPage';
+import { CalibrationPage } from './features/calibration/CalibrationPage';
+import { ExportToolsPage } from './features/manifest/ExportToolsPage';
+import { FilePicker } from './studio/FilePicker';
+import { SiteFooter } from './studio/SiteFooter';
 import './styles.css';
+import './studio/navigation.css';
+import './studio/workspace-shell.css';
 
 const PAGE_PRESETS: Record<string, [number, number]> = { A4: [210, 297], A5: [148, 210], Letter: [215.9, 279.4] };
 const PAGE_FIELDS: { key: keyof PageSettings; label: string }[] = [
@@ -15,6 +36,29 @@ const PAGE_FIELDS: { key: keyof PageSettings; label: string }[] = [
 ];
 
 function App() {
+  const route = useStudioRoute();
+  const savedTools = useFavorites();
+  const missingFavorite = route.inFavorites && !savedTools.favorites.includes(route.view);
+  const view = missingFavorite ? 'favorites' : route.view;
+  useEffect(() => {
+    // Canonicalize invalid saved-tool hashes from the hash event itself. The
+    // route hook may still be animating the previous view when a stale link is
+    // re-entered, so waiting for its rendered route can miss that navigation.
+    function canonicalizeFavoriteHash() {
+      const current = routeFromHash(window.location.hash);
+      if (current.inFavorites && !savedTools.favorites.includes(current.view)) {
+        window.location.replace('#/favorites');
+      }
+    }
+    canonicalizeFavoriteHash();
+    window.addEventListener('hashchange', canonicalizeFavoriteHash);
+    return () => window.removeEventListener('hashchange', canonicalizeFavoriteHash);
+  }, [savedTools.favorites]);
+  const [templateName, setTemplateName] = useState('Current label');
+  const [lastJob, setLastJob] = useState<PrintJob | null>(null);
+  const history = useRef(new UndoHistory<WorkspaceSnapshot>(estimateSnapshot));
+  const [canUndo, setCanUndo] = useState(false);
+  const exportLock = useRef(false);
   const [preferences, setPreferences] = useState<Preferences>(() => loadPreferences());
   const [dataset, setDataset] = useState<Dataset | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -37,10 +81,42 @@ function App() {
   const [progress, setProgress] = useState<number | null>(null);
   const [exportError, setExportError] = useState('');
   const [exportController, setExportController] = useState<AbortController | null>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
+  const workspace = useRef<HTMLElement>(null);
   const previewVersion = useRef(0);
   const sheetVersion = useRef(0);
   const importVersion = useRef(0);
+
+  function navigate(next: StudioView) {
+    window.location.hash = route.inFavorites && savedTools.favorites.includes(next) ? favoriteHref(next) : `/${next}`;
+    setError('');
+  }
+  function clearDatasetHistory() { history.current.clear(); setCanUndo(false); setLastJob(null); }
+  function restoreWorkspace(snapshot: WorkspaceSnapshot) {
+    setDataset(snapshot.dataset); setTemplate(snapshot.template); setPage(snapshot.page); setIdField(snapshot.idField);
+    setSelected(snapshot.selected); setHiddenFields(snapshot.hiddenFields); setPageNumber(0); setTablePage(0);
+  }
+  function commitDataset(next: Dataset, description: string, columnMap?: Record<string, string>) {
+    if (!dataset || busy || exportLock.current) throw new Error('Wait for the current operation before changing data.');
+    const current = { dataset, template, page, idField, selected, hiddenFields };
+    try {
+      const result = transformedWorkspace(current, next, columnMap);
+      history.current.push(current, description);
+      restoreWorkspace(result); setCanUndo(history.current.canUndo); setError('');
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'The data change could not be applied.'); throw reason; }
+  }
+  function undo() {
+    if (busy || exportLock.current) return;
+    const snapshot = history.current.pop();
+    if (snapshot) { restoreWorkspace(snapshot); setCanUndo(history.current.canUndo); setError(''); }
+  }
+  function applyTemplate(next: LabelTemplate, nextPage?: PageSettings, name?: string) {
+    if (busy || exportLock.current) throw new Error('Wait for the current operation before changing the label.');
+    checkTemplateMapping(next, dataset); validateTemplate(next);
+    if (nextPage) calculateLayout(next, nextPage, Math.max(1, chosenRecords.length));
+    setTemplate(next); setHiddenFields(new Set());
+    if (dataset?.columns.includes(next.code.field)) setIdField(next.code.field);
+    if (nextPage) setPage(nextPage); if (name) setTemplateName(name); setPageNumber(0);
+  }
 
 
   const chosenRecords = useMemo(() => dataset?.records.filter((record) => selected.has(record.id)) ?? [], [dataset, selected]);
@@ -117,7 +193,7 @@ function App() {
   async function importFile(nextFile: File, replaceBusy = false) {
     if ((busy || progress !== null) && !replaceBusy) return;
     const version = ++importVersion.current;
-    setError(''); setExportError(''); setDataset(null); setFile(nextFile); setSelected(new Set()); setSheets([]); setSheet('');
+    clearDatasetHistory(); setError(''); setExportError(''); setDataset(null); setFile(nextFile); setSelected(new Set()); setSheets([]); setSheet('');
     setBusy(true);
     try {
       const result = await inspectFile(nextFile);
@@ -144,7 +220,7 @@ function App() {
     setSearch(''); setSort({ key: '', dir: 1 }); setPageNumber(0); setTablePage(0);
     setHiddenFields((current) => new Set([...current].filter((field) => next.columns.includes(field))));
     setTemplate((current) => {
-      const fields = current.fields.filter((field) => next.columns.includes(field.source)).slice(0, 6);
+      const fields = current.fields.filter((field) => next.columns.includes(field.source)).slice(0, 32);
       const payloadIsCompatible = [...current.code.payload.matchAll(/\{([^{}]+)\}/g)].every((match) => next.columns.includes(match[1]));
       return { ...current, code: { ...current.code, field: selectedField, payload: payloadIsCompatible ? current.code.payload : '' }, fields: fields.length ? fields : next.columns.filter((column) => column !== selectedField).slice(0, 2).map((source, index) => ({ source, label: '', fontSize: index === 0 ? 10 : 8, bold: index === 0 })) };
     });
@@ -152,7 +228,7 @@ function App() {
 
   async function chooseSheet(nextSheet: string) {
     const version = ++importVersion.current;
-    setSheet(nextSheet); setError(''); setDataset(null); setSelected(new Set()); setBusy(true);
+    clearDatasetHistory(); setSheet(nextSheet); setError(''); setDataset(null); setSelected(new Set()); setBusy(true);
     try { if (file) { const next = await readSheet(file, nextSheet); if (version === importVersion.current) applyDataset(next); } }
     catch (reason) { if (version === importVersion.current) setError(reason instanceof Error ? reason.message : 'Could not read this worksheet. Select another sheet or file.'); }
     finally { if (version === importVersion.current) setBusy(false); }
@@ -202,32 +278,33 @@ function App() {
   function removeSelected() {
     if (!dataset) return;
     const records = dataset.records.filter((record) => !selected.has(record.id));
-    setDataset({ ...dataset, records }); setSelected(new Set()); setPageNumber(0); setTablePage(0);
+    try { commitDataset({ ...dataset, records }, 'Remove selected rows'); } catch { /* The shared transaction presents the failure. */ }
   }
-  function onFileChange(event: ChangeEvent<HTMLInputElement>) { const next = event.currentTarget.files?.[0]; if (next) void importFile(next); event.currentTarget.value = ''; }
   function onDrop(event: DragEvent<HTMLElement>) { event.preventDefault(); setDragging(false); const next = event.dataTransfer.files[0]; if (next && !busy && progress === null) void importFile(next); }
 
-  async function exportPdf() {
-    if (!dataset || !chosenRecords.length || !idField || noIdCount > 0 || templateError) return;
+  async function exportPdf(): Promise<PrintJob | null> {
+    if (exportLock.current || !dataset || !chosenRecords.length || (template.code.type !== 'none' && (!idField || noIdCount > 0)) || templateError || busy) return null;
+    exportLock.current = true;
     setExportError(''); setProgress(0);
     const controller = new AbortController(); setExportController(controller);
     try {
-      const bytes = await generatePdf(chosenRecords, effectiveTemplate, page, { signal: controller.signal, onProgress: (complete, total) => setProgress(total ? Math.round((complete / total) * 100) : 100) });
+      const job = createPrintJob(chosenRecords, effectiveTemplate, page, { idField, templateName });
+      const bytes = await generatePrintJobPdf(job, { signal: controller.signal, onProgress: (complete, total) => setProgress(total ? Math.round((complete / total) * 100) : 100) });
+      if (controller.signal.aborted) return null;
       const sourceBuffer = bytes.buffer;
       const pdfBuffer = sourceBuffer instanceof ArrayBuffer && bytes.byteOffset === 0 && bytes.byteLength === sourceBuffer.byteLength
         ? sourceBuffer
         : bytes.slice().buffer as ArrayBuffer;
-      const url = URL.createObjectURL(new Blob([pdfBuffer], { type: 'application/pdf' }));
-      const anchor = document.createElement('a');
       const now = new Date(); const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      anchor.href = url; anchor.download = `asset-labels-${localDate}.pdf`;
-      document.body.appendChild(anchor); anchor.click(); anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      downloadFile(pdfBuffer, 'application/pdf', `asset-labels-${localDate}.pdf`);
+      setLastJob(job);
       setProgress(null);
+      return job;
     } catch (reason) {
       if (!controller.signal.aborted) setExportError(reason instanceof Error ? reason.message : 'PDF export failed. Check the page and label settings.');
       setProgress(null);
-    } finally { setExportController(null); }
+    } finally { exportLock.current = false; setExportController(null); setProgress(null); }
+    return null;
   }
 
   function setDimension(key: 'widthMm' | 'heightMm' | 'paddingMm' | 'sizeMm' | 'barcodeHeightMm', displayed: number) {
@@ -241,33 +318,58 @@ function App() {
   function setPageDimension(key: 'widthMm' | 'heightMm', displayed: number) { updatePage({ [key]: preferences.unit === 'in' ? inchesToMm(displayed) : displayed, preset: 'Custom' }); }
   function setMargin(key: keyof PageSettings, displayed: number) { updatePage({ [key]: preferences.unit === 'in' ? inchesToMm(displayed) : displayed }); }
 
+  const studioProps: StudioPageProps = { dataset, selectedIds: selected, idField, template: effectiveTemplate, page, busy: busy || progress !== null, previewImage: previewData, lastJob,
+    onCommitDataset: commitDataset, onApplyTemplate: applyTemplate, onPageChange: next => { if (!exportLock.current) setPage(next); },
+    onIdentifierChange: field => { if (!exportLock.current && dataset?.columns.includes(field)) { setIdField(field); updateCode({ field }); } },
+    onNavigate: navigate, onUndo: undo, canUndo, onExportJob: exportPdf, onPrintJobCompleted: setLastJob };
+
   return <div className="app-shell">
+    <button type="button" className="skip-tools" onClick={() => workspace.current?.focus()}>Skip to workspace</button>
     <header className="topbar">
-      <a className="brand" href="#top" aria-label="AssetTag Studio home"><span className="brand-mark" aria-hidden="true" /><span>AssetTag <b>Studio</b></span></a>
+      <a className="brand" href="#top" aria-label="AssetTag Studio home">
+        <img src="/branding/assettag-logo-tag-horizontal.svg" alt="" width="400" height="72" />
+      </a>
       <div className="topbar-actions">
-        {dataset && <span className="privacy-note"><span className="status-dot" /> Files stay on this device</span>}
-        <button className="icon-button" aria-label={`Switch to ${preferences.theme === 'light' ? 'dark' : 'light'} theme`} onClick={() => setPreferences((value) => ({ ...value, theme: value.theme === 'light' ? 'dark' : 'light' }))}>{preferences.theme === 'light' ? '◐' : '☼'}</button>
+        <button className="icon-button" aria-label={`Switch to ${preferences.theme === 'light' ? 'dark' : 'light'} theme`} onClick={() => setPreferences((value) => ({ ...value, theme: value.theme === 'light' ? 'dark' : 'light' }))}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            {preferences.theme === 'light' ? <path d="M20.5 14a8.6 8.6 0 0 1-10.6-10.6A8.8 8.8 0 1 0 20.5 14Z"/> : <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>}
+          </svg>
+        </button>
         <a className="quiet-link" href="/examples/asset-template.csv" download>Get CSV template</a>
       </div>
     </header>
 
-    <main className="workspace" id="top">
-      <section className="intro-row"><div><div className="eyebrow">LOCAL-FIRST LABEL WORKSPACE</div><h1>Turn your asset list into<br /><span>print-ready labels.</span></h1><p>Choose your data, make a label, then export a sheet you can print at actual size.</p></div><div className="step-track" aria-label="Workflow"><span className={dataset ? 'done' : 'active'}><i>1</i> Data</span><b /><span className={dataset ? 'active' : ''}><i>2</i> Design</span><b /><span><i>3</i> Export</span></div></section>
+    <div className="studio-layout" id="top">
+      <div className="studio-nav-column"><ToolNavigation view={view} favorites={savedTools.favorites} inFavorites={route.inFavorites} /></div>
+      <main className="workspace" ref={workspace} tabIndex={-1}>
+      {route.inFavorites && view !== 'favorites' && <FavoriteToolStrip view={view} favorites={savedTools.favorites} />}
+      {savedTools.sessionOnly && <p className="alert info-alert" role="status">Browser storage is unavailable. Your favorite changes are available in this tab.</p>}
+      {dataset && <div className="workspace-status"><span>{dataset.records.length.toLocaleString()} rows · selection {selected.size.toLocaleString()} · {templateName}</span><button className="secondary-button small-button" onClick={undo} disabled={!canUndo || studioProps.busy}>Undo {history.current.description}</button></div>}
+      {view !== 'asset-labels' && error && <p role="alert" className="alert error-alert">{error}</p>}
+      {progress !== null && view !== 'asset-labels' && <div className="alert info-alert" role="status">Preparing PDF {progress}% <button className="secondary-button" onClick={() => exportController?.abort()}>Cancel export</button></div>}
+      {exportError && view !== 'asset-labels' && <p role="alert" className="alert error-alert">{exportError}</p>}
+      <FavoritesContext.Provider value={{ ...savedTools, view }}><div className="tool-view" data-native-fade={typeof document.startViewTransition === 'function'} key={view}>
+      {view === 'favorites' ? <FavoritesPage favorites={savedTools.favorites} onRemove={savedTools.toggle} /> :
+      view === 'templates' ? <TemplatesPage {...studioProps} /> : view === 'code-inspector' ? <InspectorPage {...studioProps} /> : view === 'payload-builder' ? <PayloadPage {...studioProps} /> : view === 'data-health' || view === 'id-generator' || view === 'serial-tools' ? <DataToolsPage {...studioProps} view={view} /> : view === 'calibration' ? <CalibrationPage {...studioProps} /> : view === 'manifest' || view === 'fieldlens' ? <ExportToolsPage key={view} {...studioProps} mode={view} /> : view === 'cable-labels' || view === 'location-labels' || view === 'codes' ? <SpecialLabelsPage key={view} {...studioProps} mode={view === 'codes' ? 'code' : view === 'cable-labels' ? 'cable' : 'location'} /> : <>
+      <PageHeading title="Asset labels">
+        <p>Import a spreadsheet, choose the rows to label, then export a printable PDF.</p>
+        <p>Reloading clears imported rows. Preferences, saved templates and printer profiles stay in this browser.</p>
+      </PageHeading>
 
       {!dataset ? <section className={`welcome-card ${dragging ? 'dragging' : ''}`} onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
-        <input ref={fileInput} className="visually-hidden" type="file" accept=".csv,.xlsx,.xls" aria-label="Choose a CSV or Excel file" onChange={onFileChange} />
-        <div className="drop-icon">↥</div><h2>{busy ? 'Opening your file…' : 'Start with your asset list'}</h2><p>Drop a CSV or Excel workbook here, or choose a file from your device.</p>
-        <div className="welcome-actions"><button className="primary-button" disabled={busy} onClick={() => fileInput.current?.click()}>Choose a file</button><button className="secondary-button" disabled={busy} onClick={() => void loadDemo()}>Try sample data</button></div>
-        <div className="file-hint">CSV, XLSX, or XLS · up to 10 MB · processed locally</div>
+        <div className="import-art" aria-hidden="true"><svg width="144" height="84" viewBox="0 0 144 84" fill="none" strokeLinejoin="round">
+          <g transform="rotate(-10 72 42)"><rect x="15" y="13" width="98" height="54" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/></g>
+          <g transform="rotate(5 72 42)"><rect x="32" y="19" width="98" height="54" rx="7" fill="var(--surface)" stroke="currentColor" strokeWidth="2"/><path d="M42 29h17v17H42zM46 33h9v9h-9zM42 52h6v8h-6zM52 51h7v4h-7zM54 58h5v4h-5z" fill="currentColor" fillRule="evenodd"/><path d="M69 33h45M69 40h28" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round"/><path d="M70 52v10m4-10v10m5-10v10m3-10v10m6-10v10m3-10v10m4-10v10m6-10v10m3-10v10m5-10v10m4-10v10" stroke="currentColor" strokeWidth="2"/></g>
+        </svg></div><h2>{busy ? 'Opening your file…' : 'Start with your asset list'}</h2><p>Drop your spreadsheet here to make labels.</p>
+        <div className="welcome-actions"><FilePicker accept=".csv,.xlsx,.xls" inputLabel="Choose a CSV or Excel file" buttonText="Choose a file" buttonClassName="primary-button" onFile={next => void importFile(next)} disabled={busy || progress !== null} /><button className="secondary-button" disabled={busy} onClick={() => void loadDemo()}>Try sample data</button></div>
+        <div className="file-hint">CSV, XLSX or XLS · up to 10 MiB</div>
         {sheets.length > 0 && <label className="inline-control landing-sheet">Worksheet<select aria-label="Worksheet" value={sheet} onChange={(event) => void chooseSheet(event.target.value)} disabled={busy || progress !== null}>{sheets.map((name) => <option key={name}>{name}</option>)}</select></label>}
         {error && <div className="alert error-alert" role="alert">{error}</div>}
       </section> : <>
         <section className="data-strip panel">
           <div className="file-summary"><span className="file-badge">▤</span><div><b>{file?.name ?? 'Asset list'}</b><small>{dataset.records.length.toLocaleString()} rows · {dataset.columns.length} columns</small></div></div>
           {sheets.length > 0 && <label className="inline-control">Worksheet<select aria-label="Worksheet" value={sheet} onChange={(event) => void chooseSheet(event.target.value)} disabled={busy || progress !== null}>{sheets.map((name) => <option key={name}>{name}</option>)}</select></label>}
-          <button className="text-button" disabled={busy || progress !== null} onClick={() => fileInput.current?.click()}>Replace file</button>
-          <input ref={fileInput} className="visually-hidden" type="file" accept=".csv,.xlsx,.xls" aria-label="Choose a CSV or Excel file" onChange={onFileChange} />
-          <span className="local-chip">● Local only</span>
+          <FilePicker accept=".csv,.xlsx,.xls" inputLabel="Choose a CSV or Excel file" buttonText="Replace file" buttonClassName="text-button" onFile={next => void importFile(next)} disabled={busy || progress !== null} />
         </section>
         {busy && <div className="alert info-alert" role="status">Reading worksheet…</div>}
         {error && <div className="alert error-alert" role="alert">{error}</div>}
@@ -308,7 +410,7 @@ function App() {
           <div className="main-column">
           <section className="panel table-panel"><fieldset className="editor-controls" aria-label="Asset data controls" disabled={busy || progress !== null}><div className="panel-heading table-heading"><div><div className="eyebrow">YOUR DATA</div><h2>Choose assets <span className="count-pill">{selected.size} selected</span></h2></div><div className="table-actions"><label className="search-box"><span>⌕</span><input aria-label="Search assets" value={search} onChange={(event) => { setSearch(event.target.value); setTablePage(0); }} placeholder="Search assets" /></label><button className="secondary-button small-button" onClick={removeSelected} disabled={!selected.size}>Remove selected</button></div></div>
               <div className="id-diagnostic"><span className="diagnostic-icon">i</span><label>Unique identifier<select aria-label="Unique identifier field" value={idField} onChange={(event) => { setIdField(event.target.value); updateCode({ field: event.target.value }); }}><option value="">Choose a field</option>{dataset.columns.map((column) => <option key={column} value={column}>{column}</option>)}</select></label>{noIdCount > 0 ? <span className="diagnostic-warning" role="status">{noIdCount} selected row{noIdCount === 1 ? '' : 's'} missing an identifier</span> : <span className="diagnostic-ok">Selected identifiers are present</span>}{diagnostics.some((message) => /duplicate/i.test(message)) && <span className="diagnostic-warning" role="status">Duplicate identifiers found</span>}</div>
-              {diagnostics.length > 0 && <details className="diagnostic-details"><summary>Data checks: {diagnostics.length} note{diagnostics.length === 1 ? '' : 's'}</summary><ul>{diagnostics.slice(0, 5).map((message, index) => <li key={`${index}-${message}`}>{message}</li>)}</ul></details>}
+              {diagnostics.length > 0 && <HelpDetails label={`Data checks: ${diagnostics.length} note${diagnostics.length === 1 ? '' : 's'}`}><ul>{diagnostics.slice(0, 5).map((message, index) => <li key={`${index}-${message}`}>{message}</li>)}</ul></HelpDetails>}
               <div className="table-wrap"><table><thead><tr><th className="select-col"><input aria-label="Select all matching assets" type="checkbox" checked={visibleRecords.length > 0 && visibleRecords.every((record) => selected.has(record.id))} onChange={toggleAll} /></th>{dataset.columns.map((column) => <th key={column}><button className="sort-button" onClick={() => { setTablePage(0); setSort((current) => ({ key: column, dir: current.key === column ? current.dir === 1 ? -1 : 1 : 1 })); }}>{column}<span>{sort.key === column ? sort.dir === 1 ? ' ↑' : ' ↓' : ' ↕'}</span></button></th>)}</tr></thead><tbody>{displayRows.map((record, rowIndex) => <tr key={record.id}><td><input aria-label={`Select ${record.values[idField]?.trim() || dataset.columns.map((column) => record.values[column]?.trim()).find(Boolean) || `row ${tablePage * 50 + rowIndex + 1}`}`} type="checkbox" checked={selected.has(record.id)} onChange={() => toggleRecord(record.id)} /></td>{dataset.columns.map((column) => <td key={column} title={record.values[column]}>{record.values[column] || <span className="empty-cell">—</span>}</td>)}</tr>)}</tbody></table>
                 {!displayRows.length && <div className="empty-state">No matching assets. Try a different search.</div>}
               </div><div className="table-footer"><span>Showing {visibleRecords.length ? tablePage * 50 + 1 : 0}–{tablePage * 50 + displayRows.length} of {visibleRecords.length} matching rows · 50 per page</span><span>{dataset.records.length - selected.size} excluded</span></div>{visibleRecords.length > 50 && <div className="table-pagination"><button className="secondary-button small-button" disabled={tablePage === 0} onClick={() => setTablePage((value) => Math.max(0, value - 1))}>Previous rows</button><span>Page {tablePage + 1} of {tablePages}</span><button className="secondary-button small-button" disabled={tablePage >= tablePages - 1} onClick={() => setTablePage((value) => Math.min(tablePages - 1, value + 1))}>Next rows</button></div>}</fieldset>
@@ -327,12 +429,15 @@ function App() {
                 <div className="pagination"><button className="icon-button" aria-label="Previous preview page" disabled={pageNumber <= 0} onClick={() => setPageNumber((value) => Math.max(0, value - 1))}>←</button><span>Preview page <b>{Math.min(pageNumber + 1, Math.max(1, pages))}</b> of {Math.max(1, pages)}</span><button className="icon-button" aria-label="Next preview page" disabled={pageNumber >= pages - 1} onClick={() => setPageNumber((value) => Math.min(pages - 1, value + 1))}>→</button></div>
               </>}
             </section>
-            <section className="export-bar"><div><strong>Ready to print?</strong><span>{chosenRecords.length} labels · print at 100% / actual size</span>{progress !== null && <div className="progress-track" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${progress}%` }} /></div>}{exportError && <span className="export-error" role="alert">{exportError}</span>}</div><div className="export-actions">{progress !== null && <button className="secondary-button" onClick={() => exportController?.abort()}>Cancel</button>}<button className="primary-button export-button" disabled={!chosenRecords.length || noIdCount > 0 || !idField || Boolean(templateError) || Boolean(layoutError) || busy || progress !== null} onClick={() => void exportPdf()}>{progress !== null ? `Preparing PDF ${progress}%` : 'Download PDF ↓'}</button></div></section>
+            <section className="export-bar"><div><strong>Ready to print?</strong><span>{chosenRecords.length} labels · print at 100% / actual size</span>{progress !== null && <div className="progress-track" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${progress}%` }} /></div>}{exportError && <span className="export-error" role="alert">{exportError}</span>}</div><div className="export-actions">{progress !== null && <button className="secondary-button" onClick={() => exportController?.abort()}>Cancel</button>}<button className="primary-button export-button" disabled={!chosenRecords.length || (template.code.type !== 'none' && (noIdCount > 0 || !idField)) || Boolean(templateError) || Boolean(layoutError) || busy || progress !== null} onClick={() => void exportPdf()}>{progress !== null ? `Preparing PDF ${progress}%` : 'Download PDF ↓'}</button></div></section>
           </div>
         </div>
       </>}
-    </main>
-    <footer>AssetTag Studio <span>·</span> Your data stays in this browser session</footer>
+      </>}
+      </div></FavoritesContext.Provider>
+      </main>
+    </div>
+    <SiteFooter />
   </div>;
 }
 

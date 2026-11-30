@@ -1,6 +1,35 @@
 # Portfolio integration
 
-Branding follow-up: optional `logo` references the tracked 512px `public/branding/assettag-logo.png` tile with meaningful alt text. The upstream loader resolves it against raw main exactly like other image objects. The verifier includes logo existence/tracking and URL resolution. The screenshots and six-frame9.6s demo were refreshed with the QR-inspired header mark; narrative and sample PDF remain unchanged. See branding.md for editable vectors and regeneration.
+The portfolio card uses the upright [512px matrix A](../public/branding/assettag-logo.png). The README, workspace screenshots and demo show the tilted hang-tag used in the web app. The portfolio loader resolves the manifest’s image paths against this repository’s default branch. See the [branding guide](branding.md) for the source vectors and icon sizes.
+
+## Recording the showcase
+
+The matched desktop (1280 × 800) and mobile (390 × 844) walkthroughs use the same browser actions and the eight rows in `public/examples/demo-assets.csv`. Each exports a single A4 PDF page, then opens the completed print manifest. The README embeds the APNGs, offers MP4 playback and supplies stills for reduced-motion viewers. The portfolio uses the desktop still as its cover, the desktop APNG as its demo preview and a manual carousel for the two recordings.
+
+The [feature recordings](media/features/) are individual clips for the app’s tool pages, with separate clips for printer profiles and for navigation on desktop and mobile. Keep these files available for the future tool documentation. The cable, location and ID demonstrations use the CSVs in `public/examples/`. The data cleanup demonstrations draw from the generated synthetic test pack. No customer files are needed.
+
+### Reproducing the recordings
+
+From the project root, generate the sample pack and serve a local production build:
+
+```powershell
+npm run samples
+npm run build
+node tests/serve-production.mjs
+```
+
+In a second terminal, run the recorder with a local Chromium browser, Python with Pillow, and FFmpeg with the libx264 encoder. With Edge on Windows:
+
+```powershell
+$env:PLAYWRIGHT_CHANNEL = 'msedge'
+node scripts/record-showcase.mjs
+```
+
+Use `SHOWCASE_PYTHON` and `FFMPEG` to select installed executables when they are outside PATH. The default source is `http://127.0.0.1:4173`. To remake one clip, pass its group and slug, for example `node scripts/record-showcase.mjs print-tools cable-labels`. Available groups are `overview`, `workspace-tools`, `data-tools` and `print-tools`.
+
+The recorder captures actual browser frames between actions and holds the result of each step for reading. It starts each clip with a fresh browser context, checks the expected UI outcome, then verifies the encoded APNG can be decoded at its intended duration. The paired videos use the same frames and timing as their APNGs. Intermediate frames and timing files stay under the ignored `test-results/showcase/` folder. The feature recordings live in the documentation tree, outside the app bundle.
+
+The existing 245-row sample PDF and reference screenshots have their own capture script, `scripts/capture-showcase.mjs`.
 
 Contract source: private-dev-ph/portfolio at c2661ae55aa202952d21b66d778f9f0a5a2ec760, docs/portfolio-showcases.md, docs/portfolio-showcase.schema.json and lib/github.ts. Read the current upstream contract when changing metadata; the source checkout used for verification is ignored under .worktrees/portfolio-reference.
 
