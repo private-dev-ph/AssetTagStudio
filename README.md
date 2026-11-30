@@ -46,7 +46,9 @@ The `feature-expansion` branch adds the twelve tools below. Verification runs lo
 | FieldLens Export | A matching PDF/CSV identity package with validated `fieldlens://asset/ID` codes. CSV is an exchange contract; a receiver importer is not verified. |
 | Printer Profiles | Named local calibration profiles, active selection, rename, JSON portability and reset. |
 
-Create, Data, Design and Tools navigation shares one in-memory dataset. Settings libraries use IndexedDB; imported rows and undo history remain in memory. Changes require explicit Apply. Separate Apply and Export actions preserve the chosen print settings.
+Create, Data, Design and Tools share one in-memory dataset. On phones and smaller tablets, tap a group in the bottom dock to return to its last tool. The links above the workspace open other tools in that group. On larger screens, all tools appear in the sidebar.
+
+Settings libraries use IndexedDB. Imported rows and undo history remain in memory. Changes require explicit Apply. Separate Apply and Export actions preserve the chosen print settings.
 
 Use the [local expansion walkthrough](docs/implementation/expansion-quickstart.md) with the included cable/location CSVs and existing stress-fixture generator.
 
