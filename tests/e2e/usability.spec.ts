@@ -114,12 +114,12 @@ test('footer explains local storage and links the project with themed scrollbars
   expect(await scrollbar()).toBe('auto');
 });
 
-test('desktop tool navigation exposes 13 labelled icon links and view-specific help', async ({ page }) => {
+test('desktop tool navigation exposes 14 labelled icon links and view-specific help', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await openView(page, 'asset-labels');
   const nav = page.locator('nav[aria-label="Studio tools"]');
   const links = nav.getByRole('link');
-  await expect(links).toHaveCount(13);
+  await expect(links).toHaveCount(14);
   for (const link of await links.all()) {
     expect((await link.innerText()).trim()).not.toBe('');
     await expect(link.locator('svg')).toHaveCount(1);
@@ -199,7 +199,7 @@ test('phone and tablet navigation groups route directly, remember tools, and wor
     const groups = page.getByRole('navigation', { name: 'Tool groups', exact: true });
     const tools = page.getByRole('navigation', { name: 'Studio tools', exact: true });
     await expect(groups).toBeVisible();
-    await expect(groups.getByRole('link')).toHaveText(['Create', 'Data', 'Design', 'Tools']);
+    await expect(groups.getByRole('link')).toHaveText(['Favorites', 'Create', 'Data', 'Design', 'Tools']);
     const groupBox = (await groups.boundingBox())!;
     expect(groupBox.x).toBeGreaterThanOrEqual(0);
     expect(groupBox.x + groupBox.width).toBeLessThanOrEqual(width);

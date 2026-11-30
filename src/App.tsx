@@ -10,7 +10,10 @@ import { UndoHistory } from './core/dataset';
 import { downloadFile } from './core/download';
 import { createPrintJob, type PrintJob } from './core/printJob';
 import type { StudioPageProps, StudioView } from './studio/contracts';
-import { checkTemplateMapping, estimateSnapshot, transformedWorkspace, viewFromHash, type WorkspaceSnapshot } from './studio/workspace';
+import { checkTemplateMapping, estimateSnapshot, transformedWorkspace, type WorkspaceSnapshot } from './studio/workspace';
+import { FavoritesContext, useFavorites } from './studio/favorites';
+import { FavoritesPage } from './studio/pages/FavoritesPage';
+import { useStudioRoute } from './studio/useStudioRoute';
 import { HelpDetails, PageHeading } from './studio/ui';
 import { ToolNavigation } from './studio/ToolNavigation';
 import { PayloadPage } from './studio/pages/PayloadPage';
@@ -22,6 +25,7 @@ import { CalibrationPage } from './features/calibration/CalibrationPage';
 import { ExportToolsPage } from './features/manifest/ExportToolsPage';
 import './styles.css';
 import './studio/navigation.css';
+import './studio/workspace-shell.css';
 
 const PAGE_PRESETS: Record<string, [number, number]> = { A4: [210, 297], A5: [148, 210], Letter: [215.9, 279.4] };
 const PAGE_FIELDS: { key: keyof PageSettings; label: string }[] = [
@@ -30,7 +34,8 @@ const PAGE_FIELDS: { key: keyof PageSettings; label: string }[] = [
 ];
 
 function App() {
-  const [view, setView] = useState<StudioView>(() => viewFromHash(window.location.hash));
+  const view = useStudioRoute();
+  const savedTools = useFavorites(view);
   const [templateName, setTemplateName] = useState('Current label');
   const [lastJob, setLastJob] = useState<PrintJob | null>(null);
   const history = useRef(new UndoHistory<WorkspaceSnapshot>(estimateSnapshot));
@@ -64,12 +69,7 @@ function App() {
   const sheetVersion = useRef(0);
   const importVersion = useRef(0);
 
-  useEffect(() => {
-    const changed = () => setView(viewFromHash(window.location.hash));
-    window.addEventListener('hashchange', changed);
-    return () => window.removeEventListener('hashchange', changed);
-  }, []);
-  function navigate(next: StudioView) { window.location.hash = `/${next}`; setView(next); setError(''); }
+  function navigate(next: StudioView) { window.location.hash = `/${next}`; setError(''); }
   function clearDatasetHistory() { history.current.clear(); setCanUndo(false); setLastJob(null); }
   function restoreWorkspace(snapshot: WorkspaceSnapshot) {
     setDataset(snapshot.dataset); setTemplate(snapshot.template); setPage(snapshot.page); setIdField(snapshot.idField);
@@ -319,13 +319,16 @@ function App() {
     </header>
 
     <div className="studio-layout" id="top">
-      <ToolNavigation view={view} />
+      <div className="studio-nav-column"><ToolNavigation view={view} favorites={savedTools.favorites} /></div>
       <main className="workspace" ref={workspace} tabIndex={-1}>
+      {savedTools.sessionOnly && <p className="alert info-alert" role="status">Browser storage is unavailable. Your favorite changes are available in this tab.</p>}
       {dataset && <div className="workspace-status"><span>{dataset.records.length.toLocaleString()} rows · selection {selected.size.toLocaleString()} · {templateName}</span><button className="secondary-button small-button" onClick={undo} disabled={!canUndo || studioProps.busy}>Undo {history.current.description}</button></div>}
       {view !== 'asset-labels' && error && <p role="alert" className="alert error-alert">{error}</p>}
       {progress !== null && view !== 'asset-labels' && <div className="alert info-alert" role="status">Preparing PDF {progress}% <button className="secondary-button" onClick={() => exportController?.abort()}>Cancel export</button></div>}
       {exportError && view !== 'asset-labels' && <p role="alert" className="alert error-alert">{exportError}</p>}
-      {view === 'templates' ? <TemplatesPage {...studioProps} /> : view === 'code-inspector' ? <InspectorPage {...studioProps} /> : view === 'payload-builder' ? <PayloadPage {...studioProps} /> : view === 'data-health' || view === 'id-generator' || view === 'serial-tools' ? <DataToolsPage {...studioProps} view={view} /> : view === 'calibration' ? <CalibrationPage {...studioProps} /> : view === 'manifest' || view === 'fieldlens' ? <ExportToolsPage key={view} {...studioProps} mode={view} /> : view === 'cable-labels' || view === 'location-labels' || view === 'codes' ? <SpecialLabelsPage key={view} {...studioProps} mode={view === 'codes' ? 'code' : view === 'cable-labels' ? 'cable' : 'location'} /> : <>
+      <FavoritesContext.Provider value={savedTools}><div className="tool-view" data-native-fade={typeof document.startViewTransition === 'function'} key={view}>
+      {view === 'favorites' ? <FavoritesPage favorites={savedTools.favorites} onRemove={savedTools.toggle} /> :
+      view === 'templates' ? <TemplatesPage {...studioProps} /> : view === 'code-inspector' ? <InspectorPage {...studioProps} /> : view === 'payload-builder' ? <PayloadPage {...studioProps} /> : view === 'data-health' || view === 'id-generator' || view === 'serial-tools' ? <DataToolsPage {...studioProps} view={view} /> : view === 'calibration' ? <CalibrationPage {...studioProps} /> : view === 'manifest' || view === 'fieldlens' ? <ExportToolsPage key={view} {...studioProps} mode={view} /> : view === 'cable-labels' || view === 'location-labels' || view === 'codes' ? <SpecialLabelsPage key={view} {...studioProps} mode={view === 'codes' ? 'code' : view === 'cable-labels' ? 'cable' : 'location'} /> : <>
       <PageHeading title="Asset labels">
         <p>Import a spreadsheet, choose the rows to label, then export a printable PDF.</p>
         <p>Reloading clears imported rows. Preferences, saved templates and printer profiles stay in this browser.</p>
@@ -411,6 +414,7 @@ function App() {
         </div>
       </>}
       </>}
+      </div></FavoritesContext.Provider>
       </main>
     </div>
     <footer className="site-footer">

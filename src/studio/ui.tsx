@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { Dataset } from '../types';
+import { FavoriteButton } from './favorites';
 import './hints.css';
 
 function HelpIcon() {
@@ -49,6 +50,7 @@ export function PageHeading({ title, children }: { title: string; children: Reac
   return <header className="tool-heading">
     <div className="heading-row">
       <h1>{title}</h1>
+      <FavoriteButton title={title} />
       <button ref={button} type="button" className="page-help" aria-label={`Help for ${title}`} aria-expanded={open} aria-controls={helpId} onClick={toggle}>
         <HelpIcon />
       </button>
