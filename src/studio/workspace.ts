@@ -3,8 +3,9 @@ import { payloadReferences } from '../core/payload';
 import type { Dataset, LabelTemplate, PageSettings } from '../types';
 import type { StudioView } from './contracts';
 
-export type ToolGroup = 'Create' | 'Data' | 'Design' | 'Tools';
+export type ToolGroup = 'Favorites' | 'Create' | 'Data' | 'Design' | 'Tools';
 export const NAVIGATION: { group: ToolGroup; items: { view: StudioView; title: string }[] }[] = [
+  { group: 'Favorites', items: [{ view: 'favorites', title: 'Favorites' }] },
   { group: 'Create', items: [{ view: 'asset-labels', title: 'Asset labels' }, { view: 'cable-labels', title: 'Cable labels' }, { view: 'location-labels', title: 'Location labels' }, { view: 'codes', title: 'QR & barcode' }] },
   { group: 'Data', items: [{ view: 'data-health', title: 'Data health' }, { view: 'id-generator', title: 'Asset ID generator' }, { view: 'serial-tools', title: 'Serial tools' }] },
   { group: 'Design', items: [{ view: 'templates', title: 'Templates' }, { view: 'payload-builder', title: 'QR payload builder' }, { view: 'calibration', title: 'Printer setup' }] },

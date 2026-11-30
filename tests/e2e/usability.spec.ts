@@ -114,12 +114,12 @@ test('footer explains local storage and links the project with themed scrollbars
   expect(await scrollbar()).toBe('auto');
 });
 
-test('desktop tool navigation exposes 13 labelled icon links and view-specific help', async ({ page }) => {
+test('desktop tool navigation exposes 14 labelled icon links and view-specific help', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await openView(page, 'asset-labels');
   const nav = page.locator('nav[aria-label="Studio tools"]');
   const links = nav.getByRole('link');
-  await expect(links).toHaveCount(13);
+  await expect(links).toHaveCount(14);
   for (const link of await links.all()) {
     expect((await link.innerText()).trim()).not.toBe('');
     await expect(link.locator('svg')).toHaveCount(1);
@@ -138,50 +138,15 @@ test('desktop tool navigation exposes 13 labelled icon links and view-specific h
   const help = page.getByRole('button', { name: 'Help for Asset ID Generator', exact: true });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const activeIcon = nav.locator('a[aria-current="page"] svg');
-  await expect.poll(() => activeIcon.evaluate(element => getComputedStyle(element).animationName)).toBe('tool-settle');
-  expect((await help.evaluate(element => getComputedStyle(element).transitionDuration)).split(',').some(value => Number.parseFloat(value) > 0)).toBe(true);
-  await expect(help).toHaveAttribute('aria-expanded', 'false');
   const panelId = await help.getAttribute('aria-controls');
   expect(panelId).toBeTruthy();
   const panel = page.locator(`[id="${panelId}"]`);
-  await expect(panel).toBeHidden();
-  const transition = await panel.evaluate(element => getComputedStyle(element).transitionDuration);
-  expect(transition.split(',').some(value => Number.parseFloat(value) > 0)).toBe(true);
-  const sampleHintTransition = () => panel.evaluate(async element => {
-    const beforeHeight = element.getBoundingClientRect().height;
-    const trigger = document.querySelector(`[aria-controls="${CSS.escape(element.id)}"]`) as HTMLButtonElement | null;
-    if (!trigger) throw new Error('Hint toggle was not found.');
-    trigger.click();
-    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-    element.getBoundingClientRect(); // Flush the new grid size before sampling its transition.
-    const animation = element.getAnimations().find(item =>
-      'transitionProperty' in item && (item as Animation & { transitionProperty: string }).transitionProperty === 'grid-template-rows');
-    if (!animation) throw new Error('Grid row transition was not created.');
-    const duration = Number(animation.effect?.getTiming().duration);
-    animation.pause();
-    await animation.ready;
-    animation.currentTime = duration / 2;
-    const middleHeight = element.getBoundingClientRect().height;
-    animation.finish();
-    const endHeight = element.getBoundingClientRect().height;
-    return { beforeHeight, middleHeight, endHeight, duration };
-  });
-  const opening = await sampleHintTransition();
+  await help.hover();
   await expect(help).toHaveAttribute('aria-expanded', 'true');
   await expect(panel).toBeVisible();
   await expect(panel).toContainText(/identifiers?/i);
-  expect(opening.duration).toBeGreaterThan(0);
-  expect(opening.beforeHeight).toBe(0);
-  expect(opening.middleHeight).toBeGreaterThan(opening.beforeHeight);
-  expect(opening.endHeight).toBeGreaterThan(opening.middleHeight);
-  const closing = await sampleHintTransition();
-  expect(closing.duration).toBeGreaterThan(0);
-  expect(closing.beforeHeight).toBeGreaterThan(0);
-  expect(closing.middleHeight).toBeGreaterThan(0);
-  expect(closing.middleHeight).toBeLessThan(closing.beforeHeight);
-  expect(closing.endHeight).toBe(0);
-  await expect(help).toHaveAttribute('aria-expanded', 'false');
   await help.click();
+  await page.mouse.move(0, 0);
   await expect(help).toHaveAttribute('aria-expanded', 'true');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await help.click();
@@ -199,7 +164,7 @@ test('phone and tablet navigation groups route directly, remember tools, and wor
     const groups = page.getByRole('navigation', { name: 'Tool groups', exact: true });
     const tools = page.getByRole('navigation', { name: 'Studio tools', exact: true });
     await expect(groups).toBeVisible();
-    await expect(groups.getByRole('link')).toHaveText(['Create', 'Data', 'Design', 'Tools']);
+    await expect(groups.getByRole('link')).toHaveText(['Favorites', 'Create', 'Data', 'Design', 'Tools']);
     const groupBox = (await groups.boundingBox())!;
     expect(groupBox.x).toBeGreaterThanOrEqual(0);
     expect(groupBox.x + groupBox.width).toBeLessThanOrEqual(width);

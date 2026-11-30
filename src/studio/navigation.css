@@ -40,7 +40,21 @@
   }
 }
 .group-dock { display: none; }
-.tool-directory { display: grid; gap: 16px; padding-right: 12px; border-right: 1px solid var(--nav-rule); }
+.tool-directory { position: relative; display: grid; gap: 16px; padding-right: 12px; border-right: 1px solid var(--nav-rule); }
+.tool-directory::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  right: 12px;
+  height: var(--sidebar-marker-height, 0px);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 var(--accent);
+  transform: translateY(var(--sidebar-marker-top, 0px));
+  pointer-events: none;
+}
 .tool-nav-group { display: grid; align-content: start; }
 .tool-nav-group > p {
   margin: 0 0 5px;
@@ -63,16 +77,23 @@
   line-height: 1.35;
 }
 .tool-nav-group a { display: flex; }
+.tool-nav-group a { position: relative; z-index: 1; }
 .tool-nav-group a > span { min-width: 0; overflow-wrap: break-word; }
 .tool-nav-group a > svg { width: 20px; height: 20px; flex: 0 0 20px; color: var(--nav-muted); }
 .tool-nav-group a:hover, .page-help:hover { background: var(--wash); }
 .tool-nav-group a[aria-current='page'] {
   color: var(--accent-dark);
   font-weight: 700;
-  background: var(--accent-soft);
-  box-shadow: inset 3px 0 var(--accent);
+  background: transparent;
+  box-shadow: none;
 }
 .tool-nav-group a[aria-current='page'] > svg { color: currentColor; }
+.favorite-shortcuts { display: grid; gap: 2px; margin-bottom: 14px; padding: 0 12px 10px 0; border-right: 1px solid var(--nav-rule); border-bottom: 1px solid var(--nav-rule); }
+.favorite-shortcuts a { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 6px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: .8125rem; }
+.favorite-shortcuts a:hover { background: var(--wash); }
+.favorite-shortcuts a[aria-current='page'] { color: var(--accent-dark); font-weight: 700; background: var(--accent-soft); }
+.favorite-shortcuts a > svg { width: 18px; height: 18px; flex: 0 0 18px; color: var(--nav-muted); }
+.favorite-shortcuts .favorite-shortcuts-all { min-height: 34px; padding-left: 12px; color: var(--accent-dark); font-weight: 700; }
 .tool-nav a:focus-visible, .page-help:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -103,8 +124,22 @@
   .studio-layout { display: block; }
   .tool-nav { margin-bottom: 20px; }
   .tool-directory { padding: 0; border: 0; }
+  .tool-directory::before, .favorite-shortcuts { display: none; }
   .tool-nav-group { display: none; }
-  .tool-nav-group[data-current='true'] { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 4px; }
+  .tool-nav-group[data-current='true']:not(.tool-nav-favorites) { position: relative; display: grid; grid-template-columns: repeat(var(--tool-count), minmax(0, 1fr)); grid-auto-flow: column; gap: 0; }
+  .tool-nav-group[data-current='true']:not(.tool-nav-favorites)::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    inset-block: 1px;
+    left: 0;
+    width: calc(100% / var(--tool-count));
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--accent-soft);
+    transform: translateX(var(--tool-offset, 0%));
+    pointer-events: none;
+  }
   .tool-nav-group > p { display: none; }
   .tool-nav-group a {
     justify-content: center;
@@ -122,7 +157,7 @@
     inset-inline: 12px;
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     max-width: 28rem;
     margin-inline: auto;
     padding: 5px;
@@ -138,14 +173,15 @@
     z-index: -1;
     inset-block: 5px;
     left: 5px;
-    width: calc((100% - 10px) / 4);
+    width: calc((100% - 10px) / 5);
     border-radius: 14px;
     background: var(--accent-soft);
     transform: translateX(var(--dock-offset, 0%));
   }
-  .group-dock[data-active='Data'] { --dock-offset: 100%; }
-  .group-dock[data-active='Design'] { --dock-offset: 200%; }
-  .group-dock[data-active='Tools'] { --dock-offset: 300%; }
+  .group-dock[data-active='Create'] { --dock-offset: 100%; }
+  .group-dock[data-active='Data'] { --dock-offset: 200%; }
+  .group-dock[data-active='Design'] { --dock-offset: 300%; }
+  .group-dock[data-active='Tools'] { --dock-offset: 400%; }
   .group-dock a {
     display: flex;
     flex-direction: column;
@@ -163,6 +199,8 @@
   }
   .group-dock a[aria-current] { color: var(--accent-dark); font-weight: 750; }
   .group-dock a:focus-visible { outline-offset: -2px; }
+  .tool-nav-group[data-current='true']:not(.tool-nav-favorites) a { position: relative; z-index: 1; border-color: transparent; background: transparent; box-shadow: none; }
+  .tool-nav-group[data-current='true']:not(.tool-nav-favorites) a[aria-current='page'] { color: var(--accent-dark); }
 }
 @media (max-width: 680px) {
   .studio-layout { padding: 16px 12px 24px; }
@@ -171,7 +209,8 @@
 }
 @media (max-width: 1099px) and (max-height: 460px) {
   :root { --dock-clearance: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
-  .group-dock a { flex-direction: row; min-height: 44px; }
+  .group-dock a { min-height: 44px; gap: 1px; font-size: .625rem; }
+  .group-dock svg { width: 18px; height: 18px; }
 }
 @media (forced-colors: active) {
   .tool-nav a[aria-current] { border: 2px solid Highlight; }
@@ -196,10 +235,12 @@
     transition-duration: 80ms;
   }
   .tool-nav-group a > svg { transition: translate 230ms var(--settle); }
+  .tool-directory::before { transition: transform 320ms var(--settle), height 220ms ease-out; }
   .tool-nav-group a[aria-current='page'] > svg { animation: tool-settle 320ms var(--settle); }
   .tool-heading { animation: heading-arrive 280ms var(--settle); }
   @media (max-width: 1099px) {
     .group-dock::before { transition: transform 320ms var(--settle); }
+    .tool-nav-group[data-current='true']:not(.tool-nav-favorites)::before { transition: transform 320ms var(--settle); }
     .group-dock a[aria-current] > svg { animation: tool-settle 320ms var(--settle); }
     .tool-nav-group[data-current='true'] { animation: heading-arrive 260ms var(--settle); }
   }

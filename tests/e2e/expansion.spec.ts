@@ -94,12 +94,13 @@ test('Serial Tools normalizes selected values and validates a regular expression
   await loadCsv(page, 'serials.csv', 'Asset ID,Serial Number\nSER-1,sn: ab-12 \nSER-2,sn: zz-34\n');
   await openView(page, 'serial-tools');
   await page.getByLabel('Strip leading prefix').fill('SN:');
-  await page.getByLabel('Validation pattern').fill('^AB[0-9]{2}$');
+  const pattern = page.getByRole('textbox', { name: 'Validation pattern', exact: true });
+  await pattern.fill('^AB[0-9]{2}$');
   await page.getByRole('button', { name: 'Preview serials' }).click();
   await expect(page.getByText(/1 invalid/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Apply serial changes' })).toBeDisabled();
 
-  await page.getByLabel('Validation pattern').fill('^[A-Z]{2}[0-9]{2}$');
+  await pattern.fill('^[A-Z]{2}[0-9]{2}$');
   await page.getByRole('button', { name: 'Preview serials' }).click();
   await expect(page.getByText(/0 invalid/)).toBeVisible();
   await page.getByRole('button', { name: 'Apply serial changes' }).click();

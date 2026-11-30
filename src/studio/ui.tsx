@@ -1,5 +1,7 @@
-import { useId, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent as ReactFocusEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { Dataset } from '../types';
+import { FavoriteButton } from './favorites';
 import './hints.css';
 
 function HelpIcon() {
@@ -10,50 +12,205 @@ function HelpIcon() {
 
 function useHintDisclosure() {
   const [open, setOpen] = useState(false);
-  const helpId = useId();
+  const [position, setPosition] = useState<CSSProperties>({ top: 8, left: 8 });
+  const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const toggle = () => {
-    if (open && panel.current?.contains(document.activeElement)) button.current?.focus();
-    setOpen(value => !value);
+  const pinned = useRef(false);
+  const hovered = useRef(false);
+  const focused = useRef(false);
+  const dismissed = useRef(false);
+  const pointerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const buttonId = `${id}-trigger`;
+
+  const syncOpen = () => setOpen(!dismissed.current && (pinned.current || hovered.current || focused.current));
+  const continuePointer = () => {
+    if (pointerTimer.current) clearTimeout(pointerTimer.current);
+    pointerTimer.current = null;
+    hovered.current = true;
+    syncOpen();
   };
-  return { open, helpId, button, panel, toggle };
+  const preview = (source: 'pointer' | 'focus') => {
+    dismissed.current = false;
+    if (source === 'pointer') {
+      if (pointerTimer.current) clearTimeout(pointerTimer.current);
+      pointerTimer.current = null;
+      hovered.current = true;
+    }
+    else focused.current = true;
+    syncOpen();
+  };
+  const leave = (source: 'pointer' | 'focus') => {
+    if (source === 'pointer') {
+      if (pointerTimer.current) clearTimeout(pointerTimer.current);
+      pointerTimer.current = setTimeout(() => {
+        hovered.current = false;
+        pointerTimer.current = null;
+        const selection = document.getSelection();
+        const selectionIsInPanel = selection && !selection.isCollapsed && (
+          (selection.anchorNode !== null && panel.current?.contains(selection.anchorNode)) ||
+          (selection.focusNode !== null && panel.current?.contains(selection.focusNode))
+        );
+        if (!dismissed.current && selectionIsInPanel && open) {
+          pinned.current = true;
+          return;
+        }
+        syncOpen();
+      }, 260);
+      return;
+    }
+    focused.current = false;
+    syncOpen();
+  };
+  const focusEnter = () => {
+    dismissed.current = false;
+    focused.current = true;
+    syncOpen();
+  };
+  const focusLeave = (event: ReactFocusEvent<HTMLElement>) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && (button.current?.contains(next) || panel.current?.contains(next))) return;
+    focused.current = false;
+    syncOpen();
+  };
+  const togglePin = () => {
+    if (pinned.current) {
+      pinned.current = false;
+      dismissed.current = true;
+      setOpen(false);
+      return;
+    }
+    pinned.current = true;
+    dismissed.current = false;
+    setOpen(true);
+  };
+  const dismiss = () => {
+    if (pointerTimer.current) clearTimeout(pointerTimer.current);
+    pointerTimer.current = null;
+    pinned.current = false;
+    hovered.current = false;
+    focused.current = false;
+    dismissed.current = true;
+    setOpen(false);
+  };
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const trigger = button.current;
+      const popup = panel.current;
+      if (!trigger || !popup) return;
+      const anchor = trigger.getBoundingClientRect();
+      const anchorVisible = anchor.bottom > 0 && anchor.top < window.innerHeight && anchor.right > 0 && anchor.left < window.innerWidth;
+      if (!anchorVisible && pinned.current) {
+        dismiss();
+        return;
+      }
+      const width = Math.min(360, Math.max(0, window.innerWidth - 24));
+      const height = Math.min(popup.scrollHeight, Math.max(0, window.innerHeight - 24));
+      const left = Math.min(Math.max(12, anchor.left + anchor.width / 2 - width / 2), window.innerWidth - width - 12);
+      const below = window.innerHeight - anchor.bottom - 12;
+      const top = below >= Math.min(height, 160) || below >= anchor.top
+        ? Math.min(anchor.bottom + 8, window.innerHeight - height - 12)
+        : Math.max(12, anchor.top - height - 8);
+      setPosition({ top, left, width });
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    if (button.current) observer?.observe(button.current);
+    if (panel.current) observer?.observe(panel.current);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+      observer?.disconnect();
+    };
+  }, [open]);
+
+  useEffect(() => {
+    return () => {
+      if (pointerTimer.current) clearTimeout(pointerTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!button.current?.contains(event.target as Node) && !panel.current?.contains(event.target as Node)) dismiss();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && (open || pinned.current)) {
+        const focusWasInPanel = panel.current?.contains(document.activeElement);
+        if (focusWasInPanel) button.current?.focus();
+        dismiss();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('keydown', onKeyDown, true);
+    };
+  }, [open]);
+
+  return { open, id, buttonId, button, panel, position, preview, continuePointer, leave, focusEnter, focusLeave, togglePin, dismiss };
 }
 
-function HintPanel({ id, open, className, panelRef, children }: {
-  id: string;
-  open: boolean;
+type HintState = ReturnType<typeof useHintDisclosure>;
+
+function HintControl({ hint, className, ariaLabel, label }: {
+  hint: HintState;
   className: string;
-  panelRef: RefObject<HTMLDivElement | null>;
+  ariaLabel?: string;
+  label?: ReactNode;
+}) {
+  return <button ref={hint.button} id={hint.buttonId} type="button" className={className} aria-label={ariaLabel} aria-expanded={hint.open} aria-controls={hint.id} aria-describedby={hint.open ? hint.id : undefined} onClick={hint.togglePin}
+    onPointerEnter={() => hint.preview('pointer')} onPointerLeave={() => hint.leave('pointer')} onFocus={hint.focusEnter} onBlur={hint.focusLeave}>
+    <HelpIcon />{label}
+  </button>;
+}
+
+function HintPanel({ hint, children }: {
+  hint: HintState;
   children: ReactNode;
 }) {
-  return <div ref={panelRef} className={`hint-panel ${className}${open ? ' is-open' : ''}`} id={id} aria-hidden={!open} inert={!open}>
-    <div className="hint-panel-inner">
-      <div className="hint-panel-copy">{children}</div>
-    </div>
-  </div>;
+  const { id, open, panel: panelRef, position } = hint;
+  return createPortal(<div
+    ref={panelRef}
+    className={`hint-panel${open ? ' is-open' : ''}`}
+    id={id}
+    role="region"
+    aria-labelledby={`${id}-trigger`}
+    aria-hidden={!open}
+    inert={!open}
+    style={position}
+    onPointerEnter={hint.continuePointer}
+    onPointerLeave={() => hint.leave('pointer')}
+    onFocusCapture={hint.focusEnter}
+    onBlurCapture={hint.focusLeave}
+  >
+    <div className="hint-panel-inner"><div className="hint-panel-copy">{children}</div></div>
+  </div>, document.body);
 }
 
 export function HelpDetails({ label, children }: { label: string; children: ReactNode }) {
-  const { open, helpId, button, panel, toggle } = useHintDisclosure();
+  const hint = useHintDisclosure();
   return <div className="help-details">
-    <button ref={button} type="button" className="help-summary" aria-expanded={open} aria-controls={helpId} onClick={toggle}>
-      <HelpIcon />{label}
-    </button>
-    <HintPanel panelRef={panel} id={helpId} className="help-content" open={open}>{children}</HintPanel>
+    <HintControl hint={hint} className="help-summary" label={label} />
+    <HintPanel hint={hint}>{children}</HintPanel>
   </div>;
 }
 
 export function PageHeading({ title, children }: { title: string; children: ReactNode }) {
-  const { open, helpId, button, panel, toggle } = useHintDisclosure();
+  const hint = useHintDisclosure();
   return <header className="tool-heading">
     <div className="heading-row">
       <h1>{title}</h1>
-      <button ref={button} type="button" className="page-help" aria-label={`Help for ${title}`} aria-expanded={open} aria-controls={helpId} onClick={toggle}>
-        <HelpIcon />
-      </button>
+      <FavoriteButton title={title} />
+      <HintControl hint={hint} className="page-help" ariaLabel={`Help for ${title}`} />
     </div>
-    <HintPanel panelRef={panel} id={helpId} className="page-help-panel" open={open}>{children}</HintPanel>
+    <HintPanel hint={hint}>{children}</HintPanel>
   </header>;
 }
 

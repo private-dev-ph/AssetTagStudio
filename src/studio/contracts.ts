@@ -1,7 +1,7 @@
 import type { Dataset, LabelTemplate, PageSettings } from '../types';
 import type { PrintJob } from '../core/printJob';
 
-export type StudioView = 'asset-labels' | 'cable-labels' | 'location-labels' | 'codes' | 'data-health' | 'id-generator' | 'serial-tools' | 'templates' | 'payload-builder' | 'calibration' | 'code-inspector' | 'manifest' | 'fieldlens';
+export type StudioView = 'favorites' | 'asset-labels' | 'cable-labels' | 'location-labels' | 'codes' | 'data-health' | 'id-generator' | 'serial-tools' | 'templates' | 'payload-builder' | 'calibration' | 'code-inspector' | 'manifest' | 'fieldlens';
 export type StudioPageProps = {
   dataset: Dataset | null; selectedIds: ReadonlySet<string>; idField: string;
   template: LabelTemplate; page: PageSettings; busy: boolean; previewImage: string; lastJob: PrintJob | null;

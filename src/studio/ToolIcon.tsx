@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { StudioView } from './contracts';
 
 const icons: Record<StudioView, ReactNode> = {
+  favorites: <path d="m12 3 2.8 5.9 6.5.9-4.7 4.6 1.1 6.5-5.7-3.1-5.7 3.1 1.1-6.5-4.7-4.6 6.5-.9z" />,
   'asset-labels': <><path d="M3.5 6.5h11l6 5.5-6 5.5h-11z" /><circle cx="7.5" cy="12" r="1" /><path d="M11 10h4M11 13h3" /></>,
   'cable-labels': <><path d="M4 5v4a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v2" /><path d="M2.5 3.5h3v3h-3zM14.5 18.5h3v3h-3z" /><path d="M8 5h9v5H8zM10 7.5h5" /></>,
   'location-labels': <><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.2" /><path d="M3 5V3h2M19 3h2v2" /></>,

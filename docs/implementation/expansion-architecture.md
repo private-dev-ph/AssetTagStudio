@@ -1,5 +1,9 @@
 # Expansion architecture
 
+## Favorites and responsive workspace
+
+The four tool groups share their route directory with the Favorites page. The header star and desktop shortcuts read the same favorite state. Each saved tool has its own browser-local flag keyed by a known route ID. This lets two tabs star different tools independently and keeps inventory outside navigation preferences. The router crossfades snapshots of the workspace while the live navigation highlights move independently. Reduced motion uses immediate route updates. The workspace grows with the viewport and the footer follows it in document order, including on pages with an empty dataset.
+
 ## Scope and repository boundary
 
 All12features from the owner's supplied plan are requested. Integrate on `feature-expansion`, based on main3450713. Main and production hosting stay untouched; tests remain local. Owner later authorized pushing the completed branch to GitHub; this does not authorize a main merge or production deployment. Independent feature branches/worktrees start from the merged foundation and are deliberately integrated in dependency order.

@@ -1,5 +1,11 @@
 # Expansion handoff
 
+## Favorites and workspace interactions
+
+Work started from local `feature-expansion` at `13c1141`. Favorites and route transitions landed at `18696db`. Floating help at `42604a1` passed six isolated Edge tests and type checking. Merge `fbfe567` reconciled the heading conflict by keeping the page title, star and new overlay trigger. File controls at `e1713d5` passed three isolated Edge tests and type checking and merged cleanly at `6f5a09c`. The combined application source checkpoint is `56d7ee5`.
+
+Build, lint and all 181 unit tests passed locally. The first production browser run passed 58 of 59 tests. A substring label selector matched both the Serial Tools validation input and its newly named help panel. The test now targets the exact textbox and its original validation assertions passed on rerun. The temporary feature worktrees were removed after checking their contents were committed and integrated. Next, run the complete browser suite on the local integration branch.
+
 ## Mobile tool dock and motion
 
 Local `feature-expansion` integrated `mobile-tool-dock` at `3eeaa61` without conflicts. The feature started at `c248be7`, with verified source `2b56185` and documented tip `7e00951`. Under 1100 CSS pixels, the four group links remember their last tool until reload. Tapping the active group from a long page reveals its sibling links above the workspace. The desktop rail and dock share the existing hash routes. The shared hint disclosure animates height and opacity in both directions and honours reduced motion.

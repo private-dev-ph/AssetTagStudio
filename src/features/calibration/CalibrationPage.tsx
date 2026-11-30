@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { StudioPageProps } from '../../studio/contracts';
 import { HelpDetails, ToolFrame } from '../../studio/ui';
+import { FilePicker } from '../../studio/FilePicker';
 import { downloadFile } from '../../core/download';
 import { generateCalibrationPdf } from './calibrationPdf';
 import { clearPrinterProfiles, exportPrinterProfile, importPrinterProfile, listPrinterProfiles, putPrinterProfile, readActivePrinterId, readPrinterProfileFile, removePrinterProfile, setActivePrinterId, type PrinterProfile } from './profiles';
@@ -100,7 +101,7 @@ export function CalibrationPage({ page, onPageChange, busy }: StudioPageProps) {
       </section>
       <section className="tool-card"><h2>Printer profiles</h2><div className="tool-row"><label className="tool-control">Active profile<select value={activeId} disabled={disabled} onChange={e => selectProfile(e.target.value)}><option value="">No profile</option>{profiles.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>{active && <button className="secondary-button" disabled={disabled} onClick={() => void renameProfile(active)}>Rename</button>}</div>
         {active && <p>{active.offsetXMm} mm X · {active.offsetYMm} mm Y</p>}<div className="tool-row"><label className="tool-control">New profile name<input value={name} maxLength={100} disabled={disabled} onChange={e => setName(e.target.value)}/></label><button className="secondary-button" disabled={disabled || (!active && !name.trim())} onClick={saveCurrentProfile}>{active ? 'Update active profile' : 'Save new profile'}</button></div>
-        <div className="tool-row"><button className="secondary-button" disabled={disabled || !active} onClick={() => active && downloadFile(exportPrinterProfile(active), 'application/json', `${active.name.replace(/[^a-z0-9_-]+/gi, '-')}.printer.json`)}>Export profile</button><label className="secondary-button">Import profile<input type="file" accept="application/json,.json" disabled={disabled} hidden onChange={e => { const input = e.currentTarget; const file = input.files?.[0]; input.value = ''; void importFile(file); }}/></label><button className="secondary-button" disabled={disabled || !active} onClick={() => void remove()}>Delete profile</button></div>
+        <div className="tool-row"><button className="secondary-button" disabled={disabled || !active} onClick={() => active && downloadFile(exportPrinterProfile(active), 'application/json', `${active.name.replace(/[^a-z0-9_-]+/gi, '-')}.printer.json`)}>Export profile</button><FilePicker accept="application/json,.json" inputLabel="Import printer profile JSON file" buttonText="Import profile" onFile={file => void importFile(file)} disabled={disabled} hint="Printer profile JSON · up to 10,000 bytes"/><button className="secondary-button" disabled={disabled || !active} onClick={() => void remove()}>Delete profile</button></div>
       </section>
     </div>{error && <p role="alert" className="tool-error">{error}</p>}{(profileLoadFailed || /corrupt/i.test(error)) && <button className="secondary-button" disabled={disabled} onClick={() => void recoverProfiles()}>Clear printer library and recover</button>}
     <HelpDetails label="Printer profile details">Profiles store only printer offsets. Imported asset rows are never stored in profiles.</HelpDetails>

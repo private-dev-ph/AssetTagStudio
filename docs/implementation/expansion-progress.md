@@ -1,5 +1,13 @@
 # Feature expansion checklist
 
+## Favorites and workspace interactions
+
+| Feature | Branch | Status | Scope | Checkpoint | Verification and integration |
+|---|---|---|---|---|---|
+| Favorites, navigation highlights, page transitions and footer | favorite-tools | Ready to merge | Routing, preferences, page shell, desktop and mobile navigation | 56d7ee5 | Five Favorites/route tests and four indicator tests passed locally. All 13 headers, reload and desktop shortcut limit also verified. Integrated tests exercised all three branches. Final local run pending. |
+| Floating help | floating-help | Ready to merge | Shared help triggers and panels | 42604a1 | Six isolated Edge tests and type checking passed. Combined with the heading star at fbfe567. Integrated overlay and 14-route keyboard checks passed. |
+| File picker controls | file-picker-controls | Ready to merge | Spreadsheet, template, printer and image imports | e1713d5 | Three isolated Edge tests and type checking passed. Integrated at 6f5a09c. Integrated tests exercised all three branches. Final local run pending. |
+
 ## Mobile tool dock and motion, November 30
 
 | Feature | Branch | Status | Files | Latest checkpoint | Verification | Integration |

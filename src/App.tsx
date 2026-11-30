@@ -1,4 +1,4 @@
-import { ChangeEvent, DragEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { DragEvent, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dataset, LabelField, LabelTemplate, PageSettings } from './types';
 import { inspectFile, readSheet } from './features/import/client';
 import { validateIdentifiers } from './features/import/normalize';
@@ -10,7 +10,10 @@ import { UndoHistory } from './core/dataset';
 import { downloadFile } from './core/download';
 import { createPrintJob, type PrintJob } from './core/printJob';
 import type { StudioPageProps, StudioView } from './studio/contracts';
-import { checkTemplateMapping, estimateSnapshot, transformedWorkspace, viewFromHash, type WorkspaceSnapshot } from './studio/workspace';
+import { checkTemplateMapping, estimateSnapshot, transformedWorkspace, type WorkspaceSnapshot } from './studio/workspace';
+import { FavoritesContext, useFavorites } from './studio/favorites';
+import { FavoritesPage } from './studio/pages/FavoritesPage';
+import { useStudioRoute } from './studio/useStudioRoute';
 import { HelpDetails, PageHeading } from './studio/ui';
 import { ToolNavigation } from './studio/ToolNavigation';
 import { PayloadPage } from './studio/pages/PayloadPage';
@@ -20,8 +23,10 @@ import { DataToolsPage } from './studio/pages/DataToolsPage';
 import { SpecialLabelsPage } from './features/specialized-labels/SpecialLabelsPage';
 import { CalibrationPage } from './features/calibration/CalibrationPage';
 import { ExportToolsPage } from './features/manifest/ExportToolsPage';
+import { FilePicker } from './studio/FilePicker';
 import './styles.css';
 import './studio/navigation.css';
+import './studio/workspace-shell.css';
 
 const PAGE_PRESETS: Record<string, [number, number]> = { A4: [210, 297], A5: [148, 210], Letter: [215.9, 279.4] };
 const PAGE_FIELDS: { key: keyof PageSettings; label: string }[] = [
@@ -30,7 +35,8 @@ const PAGE_FIELDS: { key: keyof PageSettings; label: string }[] = [
 ];
 
 function App() {
-  const [view, setView] = useState<StudioView>(() => viewFromHash(window.location.hash));
+  const view = useStudioRoute();
+  const savedTools = useFavorites(view);
   const [templateName, setTemplateName] = useState('Current label');
   const [lastJob, setLastJob] = useState<PrintJob | null>(null);
   const history = useRef(new UndoHistory<WorkspaceSnapshot>(estimateSnapshot));
@@ -58,18 +64,12 @@ function App() {
   const [progress, setProgress] = useState<number | null>(null);
   const [exportError, setExportError] = useState('');
   const [exportController, setExportController] = useState<AbortController | null>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
   const workspace = useRef<HTMLElement>(null);
   const previewVersion = useRef(0);
   const sheetVersion = useRef(0);
   const importVersion = useRef(0);
 
-  useEffect(() => {
-    const changed = () => setView(viewFromHash(window.location.hash));
-    window.addEventListener('hashchange', changed);
-    return () => window.removeEventListener('hashchange', changed);
-  }, []);
-  function navigate(next: StudioView) { window.location.hash = `/${next}`; setView(next); setError(''); }
+  function navigate(next: StudioView) { window.location.hash = `/${next}`; setError(''); }
   function clearDatasetHistory() { history.current.clear(); setCanUndo(false); setLastJob(null); }
   function restoreWorkspace(snapshot: WorkspaceSnapshot) {
     setDataset(snapshot.dataset); setTemplate(snapshot.template); setPage(snapshot.page); setIdField(snapshot.idField);
@@ -260,7 +260,6 @@ function App() {
     const records = dataset.records.filter((record) => !selected.has(record.id));
     try { commitDataset({ ...dataset, records }, 'Remove selected rows'); } catch { /* The shared transaction presents the failure. */ }
   }
-  function onFileChange(event: ChangeEvent<HTMLInputElement>) { const next = event.currentTarget.files?.[0]; if (next) void importFile(next); event.currentTarget.value = ''; }
   function onDrop(event: DragEvent<HTMLElement>) { event.preventDefault(); setDragging(false); const next = event.dataTransfer.files[0]; if (next && !busy && progress === null) void importFile(next); }
 
   async function exportPdf(): Promise<PrintJob | null> {
@@ -319,34 +318,35 @@ function App() {
     </header>
 
     <div className="studio-layout" id="top">
-      <ToolNavigation view={view} />
+      <div className="studio-nav-column"><ToolNavigation view={view} favorites={savedTools.favorites} /></div>
       <main className="workspace" ref={workspace} tabIndex={-1}>
+      {savedTools.sessionOnly && <p className="alert info-alert" role="status">Browser storage is unavailable. Your favorite changes are available in this tab.</p>}
       {dataset && <div className="workspace-status"><span>{dataset.records.length.toLocaleString()} rows · selection {selected.size.toLocaleString()} · {templateName}</span><button className="secondary-button small-button" onClick={undo} disabled={!canUndo || studioProps.busy}>Undo {history.current.description}</button></div>}
       {view !== 'asset-labels' && error && <p role="alert" className="alert error-alert">{error}</p>}
       {progress !== null && view !== 'asset-labels' && <div className="alert info-alert" role="status">Preparing PDF {progress}% <button className="secondary-button" onClick={() => exportController?.abort()}>Cancel export</button></div>}
       {exportError && view !== 'asset-labels' && <p role="alert" className="alert error-alert">{exportError}</p>}
-      {view === 'templates' ? <TemplatesPage {...studioProps} /> : view === 'code-inspector' ? <InspectorPage {...studioProps} /> : view === 'payload-builder' ? <PayloadPage {...studioProps} /> : view === 'data-health' || view === 'id-generator' || view === 'serial-tools' ? <DataToolsPage {...studioProps} view={view} /> : view === 'calibration' ? <CalibrationPage {...studioProps} /> : view === 'manifest' || view === 'fieldlens' ? <ExportToolsPage key={view} {...studioProps} mode={view} /> : view === 'cable-labels' || view === 'location-labels' || view === 'codes' ? <SpecialLabelsPage key={view} {...studioProps} mode={view === 'codes' ? 'code' : view === 'cable-labels' ? 'cable' : 'location'} /> : <>
+      <FavoritesContext.Provider value={savedTools}><div className="tool-view" data-native-fade={typeof document.startViewTransition === 'function'} key={view}>
+      {view === 'favorites' ? <FavoritesPage favorites={savedTools.favorites} onRemove={savedTools.toggle} /> :
+      view === 'templates' ? <TemplatesPage {...studioProps} /> : view === 'code-inspector' ? <InspectorPage {...studioProps} /> : view === 'payload-builder' ? <PayloadPage {...studioProps} /> : view === 'data-health' || view === 'id-generator' || view === 'serial-tools' ? <DataToolsPage {...studioProps} view={view} /> : view === 'calibration' ? <CalibrationPage {...studioProps} /> : view === 'manifest' || view === 'fieldlens' ? <ExportToolsPage key={view} {...studioProps} mode={view} /> : view === 'cable-labels' || view === 'location-labels' || view === 'codes' ? <SpecialLabelsPage key={view} {...studioProps} mode={view === 'codes' ? 'code' : view === 'cable-labels' ? 'cable' : 'location'} /> : <>
       <PageHeading title="Asset labels">
         <p>Import a spreadsheet, choose the rows to label, then export a printable PDF.</p>
         <p>Reloading clears imported rows. Preferences, saved templates and printer profiles stay in this browser.</p>
       </PageHeading>
 
       {!dataset ? <section className={`welcome-card ${dragging ? 'dragging' : ''}`} onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
-        <input ref={fileInput} className="visually-hidden" type="file" accept=".csv,.xlsx,.xls" aria-label="Choose a CSV or Excel file" onChange={onFileChange} />
         <div className="import-art" aria-hidden="true"><svg width="144" height="84" viewBox="0 0 144 84" fill="none" strokeLinejoin="round">
           <g transform="rotate(-10 72 42)"><rect x="15" y="13" width="98" height="54" rx="7" fill="var(--accent-soft)" stroke="var(--accent)"/></g>
           <g transform="rotate(5 72 42)"><rect x="32" y="19" width="98" height="54" rx="7" fill="var(--surface)" stroke="currentColor" strokeWidth="2"/><path d="M42 29h17v17H42zM46 33h9v9h-9zM42 52h6v8h-6zM52 51h7v4h-7zM54 58h5v4h-5z" fill="currentColor" fillRule="evenodd"/><path d="M69 33h45M69 40h28" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round"/><path d="M70 52v10m4-10v10m5-10v10m3-10v10m6-10v10m3-10v10m4-10v10m6-10v10m3-10v10m5-10v10m4-10v10" stroke="currentColor" strokeWidth="2"/></g>
         </svg></div><h2>{busy ? 'Opening your file…' : 'Start with your asset list'}</h2><p>Drop your spreadsheet here to make labels.</p>
-        <div className="welcome-actions"><button className="primary-button" disabled={busy} onClick={() => fileInput.current?.click()}>Choose a file</button><button className="secondary-button" disabled={busy} onClick={() => void loadDemo()}>Try sample data</button></div>
-        <div className="file-hint">CSV, XLSX or XLS · up to 10 MB</div>
+        <div className="welcome-actions"><FilePicker accept=".csv,.xlsx,.xls" inputLabel="Choose a CSV or Excel file" buttonText="Choose a file" buttonClassName="primary-button" onFile={next => void importFile(next)} disabled={busy || progress !== null} /><button className="secondary-button" disabled={busy} onClick={() => void loadDemo()}>Try sample data</button></div>
+        <div className="file-hint">CSV, XLSX or XLS · up to 10 MiB</div>
         {sheets.length > 0 && <label className="inline-control landing-sheet">Worksheet<select aria-label="Worksheet" value={sheet} onChange={(event) => void chooseSheet(event.target.value)} disabled={busy || progress !== null}>{sheets.map((name) => <option key={name}>{name}</option>)}</select></label>}
         {error && <div className="alert error-alert" role="alert">{error}</div>}
       </section> : <>
         <section className="data-strip panel">
           <div className="file-summary"><span className="file-badge">▤</span><div><b>{file?.name ?? 'Asset list'}</b><small>{dataset.records.length.toLocaleString()} rows · {dataset.columns.length} columns</small></div></div>
           {sheets.length > 0 && <label className="inline-control">Worksheet<select aria-label="Worksheet" value={sheet} onChange={(event) => void chooseSheet(event.target.value)} disabled={busy || progress !== null}>{sheets.map((name) => <option key={name}>{name}</option>)}</select></label>}
-          <button className="text-button" disabled={busy || progress !== null} onClick={() => fileInput.current?.click()}>Replace file</button>
-          <input ref={fileInput} className="visually-hidden" type="file" accept=".csv,.xlsx,.xls" aria-label="Choose a CSV or Excel file" onChange={onFileChange} />
+          <FilePicker accept=".csv,.xlsx,.xls" inputLabel="Choose a CSV or Excel file" buttonText="Replace file" buttonClassName="text-button" onFile={next => void importFile(next)} disabled={busy || progress !== null} />
         </section>
         {busy && <div className="alert info-alert" role="status">Reading worksheet…</div>}
         {error && <div className="alert error-alert" role="alert">{error}</div>}
@@ -411,6 +411,7 @@ function App() {
         </div>
       </>}
       </>}
+      </div></FavoritesContext.Provider>
       </main>
     </div>
     <footer className="site-footer">
