@@ -1,5 +1,13 @@
 # Expansion handoff
 
+## Feature showcase recordings
+
+The local `record-feature-showcase` branch started at `feature-expansion` commit `e31524e`. The recordings and capture tooling landed at `df9da90`. Local `main` is `83baf4d`. Older sections below describe checkpoints from before the local Git history cleanup.
+
+`docs/media/features/` contains 17 APNGs covering every navigation entry, printer profiles and both navigation layouts. `docs/media/walkthroughs/` contains the same eight-asset import, Code 128, A4 export and manifest workflow on desktop and emulated mobile. Both formats are available as APNG and MP4, with a still for each viewport. The README features these two walkthroughs, cable labels and Favorites. The portfolio manifest supplies its card, demo and carousel media. See [the capture instructions](../portfolio-integration.md) for inputs and reproduction commands.
+
+The recorder drove the local production build in Edge and checked the app’s results, including downloaded PDFs and data exports. Pillow decoded 344 frames across all 19 animations. FFmpeg decoded both H.264 files. `npm test` passed all 201 cases in 26 files. Type checks, lint, production build, seven targeted browser checks and the upstream portfolio schema and loader passed. Vite reported the existing main chunk size advisory. At this checkpoint the full browser regression run is in progress. Next action is to record its result and integrate the verified showcase into local `feature-expansion`.
+
 ## Coarse Matrix branding
 
 Local `feature-expansion` started this update at `d8e8015`. The supplied kit is AssetTag-Studio-Coarse-Matrix.zip. The owner chose the tilted hang-tag and outlined lettering for the app header. The browser and portfolio tile use the upright mark. The checked-in vectors support a fresh clone without the concept archive. See [the branding guide](../branding.md) for the source files. Artwork commit `d06baef` and showcase commit `374141e` merged without conflicts at `b92a518`. Main remains at `3450713`.

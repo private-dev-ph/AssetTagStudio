@@ -68,7 +68,8 @@ for (const image of images) {
   assert((await stat(absolute)).size > 0, `Empty image: ${image.src}`);
   execFileSync('git', ['-c', `safe.directory=${root.replaceAll('\\', '/')}`, 'ls-files', '--error-unmatch', image.src], { cwd: root, stdio: 'pipe' });
 }
-assert.equal(resolved.images[0].src, 'https://raw.githubusercontent.com/private-dev-ph/AssetTagStudio/main/docs/media/workspace.png');
+assert.equal(resolved.images[0].src, 'https://raw.githubusercontent.com/private-dev-ph/AssetTagStudio/main/docs/media/walkthroughs/desktop-poster.png');
+assert.equal(resolved.images.find(image => /\.apng$/i.test(image.src))?.src, 'https://raw.githubusercontent.com/private-dev-ph/AssetTagStudio/main/docs/media/walkthroughs/desktop.apng');
 if (manifest.logo) assert.equal(resolved.logo.src, `https://raw.githubusercontent.com/private-dev-ph/AssetTagStudio/main/${manifest.logo.src}`);
 const readme = await readFile(path.join(root, 'README.md'), 'utf8');
 assert(readme.includes('portfolio-showcase.json') && readme.includes('private'), 'README must explain metadata and private discovery status.');

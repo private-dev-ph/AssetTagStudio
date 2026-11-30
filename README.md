@@ -8,9 +8,31 @@ Turn spreadsheet inventory into print-ready QR and Code 128 labels, entirely in 
 
 [Live demo](https://tagstudio.zachcodes.dev) · [Cloudflare Pages mirror](https://tagstudio.pages.dev)
 
-![Workspace](docs/media/workspace.png)
-
 **No login, no backend, no inventory uploads.** Import CSV or Excel, choose an identifier, configure a label and export a PDF sheet at actual physical size.
+
+## Desktop and mobile walkthroughs
+
+Follow the same eight sample assets on both screens. Load the inventory, switch from QR to Code 128, preview the print sheet, export a one-page A4 PDF, then open the manifest to confirm all eight labels. These recordings show the local `feature-expansion` build.
+
+**Desktop**
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/walkthroughs/desktop-poster.png">
+  <img src="docs/media/walkthroughs/desktop.apng" alt="Desktop walkthrough of the eight-asset inventory, Code 128 print sheet and completed print manifest" width="900">
+</picture>
+
+[Desktop video (MP4)](docs/media/walkthroughs/desktop.mp4)
+
+**Mobile**
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/walkthroughs/mobile-poster.png">
+  <img src="docs/media/walkthroughs/mobile.apng" alt="The same eight labels exported in the phone layout, using the tool dock to reach the manifest" width="300">
+</picture>
+
+[Mobile video (MP4)](docs/media/walkthroughs/mobile.mp4)
+
+For closer looks, watch [cable labels with endpoint and port data](docs/media/features/cable-labels.apng) or [saving and switching between Favorites](docs/media/features/favorites.apng).
 
 ## Why it exists
 
@@ -56,15 +78,9 @@ Settings libraries use IndexedDB. Imported rows and undo history remain in memor
 
 Use the [local expansion walkthrough](docs/implementation/expansion-quickstart.md) with the included cable/location CSVs and existing stress-fixture generator.
 
-## Demo workflow
+## Sample print output
 
-Choose **Try sample data**, select a unique identifier, edit the visible fields, choose a label size and paper, then download the PDF. Print at **100% / actual size**, with fit-to-page disabled. The downloadable CSV template is available at the top of the workspace.
-
-![Demo workflow](docs/media/demo.gif)
-
-[Example PDF](docs/media/sample-labels.pdf). Deployment settings and verification are in [deployment.md](docs/deployment.md).
-
-The screenshots, 9.6-second GIF and 11-page A4 PDF use 245 synthetic assets captured from the production app. To reproduce them, serve a production build on port 4173, run `node scripts/capture-showcase.mjs`, then `python scripts/assemble-demo.py` with Pillow installed. Set `SHOWCASE_URL` to another served build or `PLAYWRIGHT_CHANNEL` to an installed browser if needed.
+The [11-page A4 example PDF](docs/media/sample-labels.pdf) contains 245 synthetic assets. Print at **100% / actual size** with fit-to-page disabled. The [showcase media notes](docs/portfolio-integration.md) cover capture commands and sample sources.
 
 ## Privacy
 
@@ -98,13 +114,13 @@ The goal is a focused, account-free inventory-to-label workflow with no spreadsh
 
 ## Results and lessons
 
-The live MVP has 100 passing unit tests, including 36 sample-pack checks, and a 16-scenario production browser suite verified in local Edge, CI Chromium and hosted Edge. A 20,000-record repeated-label workload exported all 834 A4 pages; this does not establish performance for an equally large unique-label workload. The showcase includes an 11-page sample PDF for 245 synthetic assets, a 9.6-second demo and actual production screenshots.
+The live MVP has 100 passing unit tests, including 36 sample-pack checks, and a 16-scenario production browser suite verified in local Edge, CI Chromium and hosted Edge. A 20,000-record repeated-label workload exported all 834 A4 pages; this does not establish performance for an equally large unique-label workload. The showcase includes matching desktop and mobile recordings, feature-specific APNGs and an 11-page sample PDF for 245 synthetic assets.
 
 The main lessons were to separate import limits from print/rendering limits, share data/layout contracts, verify provider behavior as well as source code, and state workload-specific performance evidence precisely. Printer/scanner hardware and Firefox/Safari remain unverified.
 
 ## Portfolio integration
 
-The root [portfolio-showcase.json](portfolio-showcase.json) follows the [portfolio contract](https://github.com/private-dev-ph/portfolio/blob/main/docs/portfolio-showcases.md): required project-story fields, `internalDemoAvailable: true`, `liveDemoUrl`, accessible repository-relative images, a workflow animation and a screenshot carousel. The sample PDF remains linked in this README because the schema has no `samplePdf` field.
+The root [portfolio-showcase.json](portfolio-showcase.json) follows the [portfolio contract](https://github.com/private-dev-ph/portfolio/blob/main/docs/portfolio-showcases.md): required project-story fields, `internalDemoAvailable: true`, `liveDemoUrl`, accessible repository-relative images, paired desktop and mobile walkthroughs and a feature carousel. The sample PDF remains linked in this README because the schema has no `samplePdf` field.
 
 The portfolio reads the file and image assets from a repository's **default branch** and discovers **public, non-archived repositories**. AssetTag Studio is public by the owner's confirmed choice; private repositories are not automatically listed. Metadata is cached for up to an hour; the portfolio's protected `/api/github/refresh` endpoint or a redeploy can refresh it. No `portfolioProjectId` is set because AssetTag Studio is a standalone project rather than a companion to an existing local card. See [integration verification](docs/portfolio-integration.md).
 

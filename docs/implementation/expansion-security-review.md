@@ -1,5 +1,9 @@
 # Expansion security review
 
+## Sample-data showcase recordings
+
+The recording tools run against a loopback address and create a fresh browser context per clip. Inputs come from the checked-in examples and the synthetic sample generator. Intermediate frames, browser downloads and the local portfolio reference checkout stay outside the tracked media. The selected assets contain rendered application views and synthetic inventory. The media and scripts are outside the production build. No runtime dependencies or hosting settings changed. The portfolio verifier exercised local schema and loader code without publishing the assets.
+
 ## Coarse Matrix artwork
 
 Eight published masters matched entries in the supplied ZIP, allowing for SVG line endings. The web header and social card contain all five paths from the hang-tag and all thirteen lettering paths from the supplied wordmark. XML inspection of the published SVGs found only local fragment references for masks and gradients. The artwork loads from the app origin. The Code Inspector browser test records the page’s existing images before pasting untrusted text and verifies that their sources remain identical afterward. Its request, popup, page-error and literal-text checks also cover the pasted content. No dependencies or production security headers changed in this update.
