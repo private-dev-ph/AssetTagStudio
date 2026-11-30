@@ -1,5 +1,11 @@
 # Feature expansion checklist
 
+## Help message placement
+
+| Feature | Branch | Status | Files | Checkpoint | Tests and integration |
+|---|---|---|---|---|---|
+| Place page and contextual help beside the trigger | position-help-beside-controls | Testing | ui.tsx and help-overlays.spec.ts | Started at 5b66cad | Edge measured an 8px horizontal gap on both sides at 320px and the right side at 1280px. |
+
 ## Mobile dock alignment
 
 | Feature | Branch | Status | Files | Checkpoint | Tests and integration |
